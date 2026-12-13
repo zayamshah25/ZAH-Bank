@@ -109,4 +109,60 @@ public class EmailService {
                 emailText
         );
     }
+
+    // Transfer Sent Email for Sender
+    public void sendTransferSentEmail(
+            String email,
+            String senderName,
+            String receiverAccountNumber,
+            double amount,
+            String transactionId) {
+
+        String emailText =
+                "Dear " + senderName + ",\n\n"
+                        + "Your ZAH Bank fund transfer was completed successfully.\n\n"
+                        + "Transfer Details:\n\n"
+                        + "Transaction Type: TRANSFER SENT\n"
+                        + "Receiver Account: " + receiverAccountNumber + "\n"
+                        + "Amount: Rs. " + String.format("%.2f", amount) + "\n"
+                        + "Transaction ID: " + transactionId + "\n"
+                        + "Status: SUCCESSFUL\n\n"
+                        + "Thank you for banking with ZAH Bank.\n\n"
+                        + "If you did not authorize this transfer, "
+                        + "please contact bank support immediately.\n\n"
+                        + "ZAH Bank Team";
+
+        sendEmail(
+                email,
+                "ZAH Bank - Transfer Sent Successfully",
+                emailText
+        );
+    }
+
+    // Transfer Received Email for Receiver
+    public void sendTransferReceivedEmail(
+            String email,
+            String receiverName,
+            String senderAccountNumber,
+            double amount,
+            String transactionId) {
+
+        String emailText =
+                "Dear " + receiverName + ",\n\n"
+                        + "You have successfully received money in your ZAH Bank account.\n\n"
+                        + "Transfer Details:\n\n"
+                        + "Transaction Type: TRANSFER RECEIVED\n"
+                        + "Sender Account: " + senderAccountNumber + "\n"
+                        + "Amount Received: Rs. " + String.format("%.2f", amount) + "\n"
+                        + "Transaction ID: " + transactionId + "\n"
+                        + "Status: SUCCESSFUL\n\n"
+                        + "Thank you for banking with ZAH Bank.\n\n"
+                        + "ZAH Bank Team";
+
+        sendEmail(
+                email,
+                "ZAH Bank - Money Received Successfully",
+                emailText
+        );
+    }
 }

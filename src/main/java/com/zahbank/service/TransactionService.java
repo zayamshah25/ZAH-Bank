@@ -1,3 +1,4 @@
+
 package com.zahbank.service;
 
 import com.google.cloud.firestore.Firestore;
@@ -50,7 +51,7 @@ public class TransactionService {
         this.emailService = emailService;
     }
 
-    // Create notification safely without affecting bank transactions
+    // Create notification safely
     private void notifyCustomer(
             String customerId,
             String title,
@@ -65,10 +66,7 @@ public class TransactionService {
                     type
             );
         } catch (Exception e) {
-            System.err.println(
-                    "Notification could not be created: "
-                            + e.getMessage()
-            );
+            logger.error("Notification could not be created", e);
         }
     }
 
@@ -93,6 +91,46 @@ public class TransactionService {
         } catch (Exception e) {
             logger.error("Could not send {} email for transaction {}",
                     transactionType, transactionId, e);
+        }
+    }
+
+    // Send transfer emails safely
+    private void sendTransferEmails(
+            Customer sender,
+            Customer receiver,
+            double amount,
+            String senderTransactionId) {
+
+        try {
+            emailService.sendTransferSentEmail(
+                    sender.getEmail(),
+                    sender.getFullName(),
+                    receiver.getAccountNumber(),
+                    amount,
+                    senderTransactionId
+            );
+
+            logger.info("Transfer sent email requested for sender {}",
+                    sender.getCustomerId());
+
+        } catch (Exception e) {
+            logger.error("Could not send transfer email to sender", e);
+        }
+
+        try {
+            emailService.sendTransferReceivedEmail(
+                    receiver.getEmail(),
+                    receiver.getFullName(),
+                    sender.getAccountNumber(),
+                    amount,
+                    senderTransactionId
+            );
+
+            logger.info("Transfer received email requested for receiver {}",
+                    receiver.getCustomerId());
+
+        } catch (Exception e) {
+            logger.error("Could not send transfer email to receiver", e);
         }
     }
 
@@ -122,7 +160,7 @@ public class TransactionService {
         }
     }
 
-    // Save fraud alerts inside the same Firestore transaction
+    // Save fraud alerts inside Firestore transaction
     private void saveFraudAlerts(
             com.google.cloud.firestore.Transaction transaction,
             String customerId,
@@ -191,7 +229,6 @@ public class TransactionService {
             );
         }
 
-        // Analyze transaction before processing
         List<String> fraudAlerts =
                 fraudDetectionService.analyzeTransaction(
                         customer.getCustomerId(),
@@ -263,7 +300,6 @@ public class TransactionService {
 
             transaction.set(transactionRef, bankTransaction);
 
-            // Store suspicious activity for admin review
             saveFraudAlerts(
                     transaction,
                     customer.getCustomerId(),
@@ -277,7 +313,6 @@ public class TransactionService {
 
         }).get();
 
-        // Create notification after successful transaction
         String title = "DEPOSIT".equals(transactionType)
                 ? "Deposit Successful"
                 : "Withdrawal Successful";
@@ -296,7 +331,6 @@ public class TransactionService {
                 transactionType
         );
 
-        // Send email only after successful transaction
         sendTransactionEmail(
                 email,
                 transactionType,
@@ -304,7 +338,6 @@ public class TransactionService {
                 transactionId
         );
 
-        // Notify customer if suspicious activity was detected
         notifyFraudAlerts(
                 customer.getCustomerId(),
                 fraudAlerts,
@@ -359,7 +392,7 @@ public class TransactionService {
         return transactions;
     }
 
-    // Get sender customer details for transfer confirmation
+    // Get customer details for transfer
     public Customer getCustomerByEmailForTransfer(String email)
             throws ExecutionException, InterruptedException {
 
@@ -415,7 +448,6 @@ public class TransactionService {
 
     // Transfer money between two customer accounts
     // Daily transfer limit: Rs. 50,000
-    // Returns sender transaction ID for receipt generation.
     public String transferFunds(
             String senderEmail,
             String receiverAccountNumber,
@@ -462,7 +494,6 @@ public class TransactionService {
             );
         }
 
-        // Analyze sender's transaction
         List<String> fraudAlerts =
                 fraudDetectionService.analyzeTransaction(
                         sender.getCustomerId(),
@@ -622,7 +653,6 @@ public class TransactionService {
                     receiverTransaction
             );
 
-            // Save suspicious transfer alerts
             saveFraudAlerts(
                     transaction,
                     sender.getCustomerId(),
@@ -636,7 +666,7 @@ public class TransactionService {
 
         }).get();
 
-        // Notify sender after successful transfer
+        // Notify sender
         notifyCustomer(
                 sender.getCustomerId(),
                 "Transfer Sent",
@@ -648,7 +678,7 @@ public class TransactionService {
                 "TRANSFER_SENT"
         );
 
-        // Notify receiver after successful transfer
+        // Notify receiver
         notifyCustomer(
                 receiver.getCustomerId(),
                 "Money Received",
@@ -660,7 +690,15 @@ public class TransactionService {
                 "TRANSFER_RECEIVED"
         );
 
-        // Notify sender about suspicious activity if detected
+        // Send emails to both customers after successful transfer
+        sendTransferEmails(
+                sender,
+                receiver,
+                amount,
+                senderTransactionId
+        );
+
+        // Notify sender about suspicious activity
         notifyFraudAlerts(
                 sender.getCustomerId(),
                 fraudAlerts,
@@ -671,7 +709,7 @@ public class TransactionService {
         return senderTransactionId;
     }
 
-    // Get transfer receipt details for authenticated customer
+    // Get transfer receipt details
     public Map<String, Object> getTransferReceipt(
             String email,
             String transactionId)
