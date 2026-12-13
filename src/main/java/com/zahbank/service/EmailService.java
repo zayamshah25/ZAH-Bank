@@ -1,3 +1,4 @@
+
 package com.zahbank.service;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -23,6 +24,10 @@ public class EmailService {
     @Value("${resend.from-email:onboarding@resend.dev}")
     private String senderEmail;
 
+    // TEMPORARY TEST EMAIL
+    private static final String TEST_EMAIL =
+            "j8788270@gmail.com";
+
     // Common email sending method
     private void sendEmail(
             String email,
@@ -31,7 +36,7 @@ public class EmailService {
 
         Map<String, Object> body = Map.of(
                 "from", senderEmail,
-                "to", List.of(email),
+                "to", List.of(TEST_EMAIL),
                 "subject", subject,
                 "text", message
         );
