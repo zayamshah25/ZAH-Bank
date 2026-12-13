@@ -2,23 +2,31 @@
 package com.zahbank.service;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
+
+import java.util.List;
+import java.util.Map;
 
 @Service
 public class EmailService {
 
-    private final JavaMailSender mailSender;
+    private final RestClient restClient;
 
     @Value("${app.base-url:http://localhost:8080}")
     private String baseUrl;
 
-    @Value("${spring.mail.username}")
+    @Value("${resend.api-key}")
+    private String resendApiKey;
+
+    @Value("${resend.from-email:onboarding@resend.dev}")
     private String senderEmail;
 
-    public EmailService(JavaMailSender mailSender) {
-        this.mailSender = mailSender;
+    public EmailService(RestClient.Builder builder) {
+        this.restClient = builder
+                .baseUrl("https://api.resend.com")
+                .build();
     }
 
     public void sendPasswordResetEmail(
@@ -28,13 +36,7 @@ public class EmailService {
         String resetLink = baseUrl
                 + "/reset-password?token=" + token;
 
-        SimpleMailMessage message = new SimpleMailMessage();
-
-        message.setFrom(senderEmail);
-        message.setTo(email);
-        message.setSubject("ZAH Bank - Password Reset");
-
-        message.setText(
+        String emailText =
                 "Dear Customer,\n\n"
                         + "We received a request to reset your ZAH Bank password.\n\n"
                         + "Click the link below to reset your password:\n"
@@ -42,9 +44,21 @@ public class EmailService {
                         + "This link will expire in 15 minutes "
                         + "and can only be used once.\n\n"
                         + "If you did not request this, please ignore this email.\n\n"
-                        + "ZAH Bank Team"
+                        + "ZAH Bank Team";
+
+        Map<String, Object> body = Map.of(
+                "from", senderEmail,
+                "to", List.of(email),
+                "subject", "ZAH Bank - Password Reset",
+                "text", emailText
         );
 
-        mailSender.send(message);
+        restClient.post()
+                .uri("/emails")
+                .header("Authorization", "Bearer " + resendApiKey)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(body)
+                .retrieve()
+                .toBodilessEntity();
     }
 }
