@@ -1,4 +1,3 @@
-
 package com.zahbank.service;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -24,12 +23,35 @@ public class EmailService {
     @Value("${resend.from-email:onboarding@resend.dev}")
     private String senderEmail;
 
+    // Common email sending method
+    private void sendEmail(
+            String email,
+            String subject,
+            String message) {
+
+        Map<String, Object> body = Map.of(
+                "from", senderEmail,
+                "to", List.of(email),
+                "subject", subject,
+                "text", message
+        );
+
+        restClient.post()
+                .uri("/emails")
+                .header("Authorization", "Bearer " + resendApiKey)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(body)
+                .retrieve()
+                .toBodilessEntity();
+    }
+
+    // Password Reset Email
     public void sendPasswordResetEmail(
             String email,
             String token) {
 
-        String resetLink = baseUrl
-                + "/reset-password?token=" + token;
+        String resetLink =
+                baseUrl + "/reset-password?token=" + token;
 
         String emailText =
                 "Dear Customer,\n\n"
@@ -41,19 +63,45 @@ public class EmailService {
                         + "If you did not request this, please ignore this email.\n\n"
                         + "ZAH Bank Team";
 
-        Map<String, Object> body = Map.of(
-                "from", senderEmail,
-                "to", List.of(email),
-                "subject", "ZAH Bank - Password Reset",
-                "text", emailText
+        sendEmail(
+                email,
+                "ZAH Bank - Password Reset",
+                emailText
         );
+    }
 
-        restClient.post()
-                .uri("/emails")
-                .header("Authorization", "Bearer " + resendApiKey)
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(body)
-                .retrieve()
-                .toBodilessEntity();
+    // Deposit and Withdrawal Transaction Email
+    public void sendTransactionEmail(
+            String email,
+            String transactionType,
+            double amount,
+            String transactionId) {
+
+        String formattedType =
+                transactionType.equalsIgnoreCase("DEPOSIT")
+                        ? "Deposit"
+                        : "Withdrawal";
+
+        String subject =
+                "ZAH Bank - " + formattedType + " Successful";
+
+        String emailText =
+                "Dear Customer,\n\n"
+                        + "Your ZAH Bank transaction has been completed successfully.\n\n"
+                        + "Transaction Details:\n\n"
+                        + "Transaction Type: " + formattedType + "\n"
+                        + "Amount: Rs. " + String.format("%.2f", amount) + "\n"
+                        + "Transaction ID: " + transactionId + "\n"
+                        + "Status: SUCCESSFUL\n\n"
+                        + "Thank you for banking with ZAH Bank.\n\n"
+                        + "If you did not authorize this transaction, "
+                        + "please contact bank support immediately.\n\n"
+                        + "ZAH Bank Team";
+
+        sendEmail(
+                email,
+                subject,
+                emailText
+        );
     }
 }

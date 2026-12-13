@@ -1,4 +1,3 @@
-
 package com.zahbank.service;
 
 import com.google.cloud.firestore.Firestore;
@@ -6,6 +5,8 @@ import com.zahbank.model.Customer;
 import com.zahbank.model.Transaction;
 
 import org.springframework.stereotype.Service;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -30,17 +31,23 @@ public class TransactionService {
     private final CustomerService customerService;
     private final FraudDetectionService fraudDetectionService;
     private final NotificationService notificationService;
+    private final EmailService emailService;
+
+    private static final Logger logger =
+            LoggerFactory.getLogger(TransactionService.class);
 
     public TransactionService(
             Firestore firestore,
             CustomerService customerService,
             FraudDetectionService fraudDetectionService,
-            NotificationService notificationService) {
+            NotificationService notificationService,
+            EmailService emailService) {
 
         this.firestore = firestore;
         this.customerService = customerService;
         this.fraudDetectionService = fraudDetectionService;
         this.notificationService = notificationService;
+        this.emailService = emailService;
     }
 
     // Create notification safely without affecting bank transactions
@@ -62,6 +69,30 @@ public class TransactionService {
                     "Notification could not be created: "
                             + e.getMessage()
             );
+        }
+    }
+
+    // Send transaction email safely
+    private void sendTransactionEmail(
+            String email,
+            String transactionType,
+            double amount,
+            String transactionId) {
+
+        try {
+            emailService.sendTransactionEmail(
+                    email,
+                    transactionType,
+                    amount,
+                    transactionId
+            );
+
+            logger.info("{} email request completed for transaction {}",
+                    transactionType, transactionId);
+
+        } catch (Exception e) {
+            logger.error("Could not send {} email for transaction {}",
+                    transactionType, transactionId, e);
         }
     }
 
@@ -263,6 +294,14 @@ public class TransactionService {
                 title,
                 message,
                 transactionType
+        );
+
+        // Send email only after successful transaction
+        sendTransactionEmail(
+                email,
+                transactionType,
+                amount,
+                transactionId
         );
 
         // Notify customer if suspicious activity was detected
