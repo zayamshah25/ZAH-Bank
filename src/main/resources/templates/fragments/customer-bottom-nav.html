@@ -1,0 +1,191 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div th:fragment="bottomNavigation">
+
+    <style>
+        .mobile-bottom-nav {
+            display: none;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding-bottom: 85px !important;
+            }
+
+            .mobile-bottom-nav {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                width: 100%;
+                min-height: 72px;
+                background: rgba(11, 25, 41, 0.97);
+                border-top: 1px solid rgba(255,255,255,0.10);
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                align-items: center;
+                z-index: 9999;
+                padding: 8px 5px;
+                padding-bottom: max(8px, env(safe-area-inset-bottom));
+                backdrop-filter: blur(15px);
+            }
+
+            .mobile-bottom-nav a,
+            .mobile-bottom-nav button {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 5px;
+                color: #9aabba;
+                background: transparent;
+                border: none;
+                text-decoration: none;
+                font-size: 10px;
+                font-weight: 600;
+                cursor: pointer;
+                min-width: 0;
+                min-height: 50px;
+            }
+
+            .mobile-bottom-nav .bottom-icon {
+                font-size: 20px;
+                line-height: 1;
+            }
+
+            .mobile-bottom-nav a.active,
+            .mobile-bottom-nav button.active {
+                color: #35d0ba;
+            }
+
+            .mobile-more {
+                position: relative;
+            }
+
+            .mobile-more-menu {
+                display: none;
+                position: absolute;
+                bottom: 65px;
+                right: 5px;
+                width: 210px;
+                background: #101f30;
+                border: 1px solid rgba(255,255,255,0.10);
+                border-radius: 14px;
+                padding: 8px;
+                box-shadow: 0 10px 35px rgba(0,0,0,0.45);
+            }
+
+            .mobile-more.open .mobile-more-menu {
+                display: block;
+            }
+
+            .mobile-more-menu a {
+                flex-direction: row;
+                justify-content: flex-start;
+                gap: 12px;
+                padding: 12px;
+                border-radius: 8px;
+                font-size: 12px;
+            }
+
+            .mobile-more-menu a:hover {
+                background: rgba(53,208,186,0.10);
+                color: #35d0ba;
+            }
+        }
+    </style>
+
+    <nav class="mobile-bottom-nav" aria-label="Customer navigation">
+
+        <a th:href="@{/dashboard}" data-path="/dashboard">
+            <span class="bottom-icon">⌂</span>
+            <span>Home</span>
+        </a>
+
+        <a th:href="@{/transactions}" data-path="/transactions">
+            <span class="bottom-icon">⇄</span>
+            <span>Transfer</span>
+        </a>
+
+        <a th:href="@{/piggy-pots}" data-path="/piggy-pots">
+            <span class="bottom-icon">🐷</span>
+            <span>Savings</span>
+        </a>
+
+        <div class="mobile-more" id="mobileMore">
+
+            <button type="button" id="mobileMoreButton">
+                <span class="bottom-icon">☰</span>
+                <span>More</span>
+            </button>
+
+            <div class="mobile-more-menu">
+
+                <a th:href="@{/virtual-card}">
+                    <span>💳</span> Virtual Card
+                </a>
+
+                <a th:href="@{/scheduled-payments}">
+                    <span>◷</span> Scheduled Payments
+                </a>
+
+                <a th:href="@{/notifications}">
+                    <span>🔔</span> Notifications
+                </a>
+
+                <a th:href="@{/profile}">
+                    <span>♙</span> My Profile
+                </a>
+
+                <a th:href="@{/change-password}">
+                    <span>🔐</span> Security Settings
+                </a>
+
+                <a th:href="@{/transaction-pin}">
+                    <span>🔑</span> Transaction PIN
+                </a>
+
+            </div>
+        </div>
+
+    </nav>
+
+    <script>
+        (function () {
+            const more = document.getElementById("mobileMore");
+            const moreButton = document.getElementById("mobileMoreButton");
+
+            if (!more || !moreButton) return;
+
+            moreButton.addEventListener("click", function () {
+                more.classList.toggle("open");
+            });
+
+            document.addEventListener("click", function (event) {
+                if (!more.contains(event.target)) {
+                    more.classList.remove("open");
+                }
+            });
+
+            const currentPath = window.location.pathname;
+
+            document.querySelectorAll(
+                ".mobile-bottom-nav a[data-path]"
+            ).forEach(function (link) {
+                const path = link.getAttribute("data-path");
+
+                if (currentPath === path ||
+                    (path === "/transactions" &&
+                        currentPath.startsWith("/transactions/"))) {
+                    link.classList.add("active");
+                }
+            });
+        })();
+    </script>
+
+</div>
+
+</body>
+</html>

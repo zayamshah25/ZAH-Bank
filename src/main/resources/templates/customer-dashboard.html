@@ -1,0 +1,1062 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard | ZAH Bank</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="icon" type="image/png" href="/images/icon-192.png">
+    <link rel="apple-touch-icon" href="/images/icon-192.png">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #081321;
+            --surface: #101f30;
+            --surface-light: #162a3d;
+            --teal: #35d0ba;
+            --text: #f4f8fb;
+            --muted: #9aabba;
+            --border: rgba(255,255,255,0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 255px;
+            background: #0b1929;
+            border-right: 1px solid var(--border);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            padding: 0 12px 35px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand-name {
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: var(--teal);
+        }
+
+        .brand-subtitle {
+            font-size: 10px;
+            color: var(--muted);
+            letter-spacing: 1.5px;
+            margin-top: 7px;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: var(--surface-light);
+            color: var(--teal);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            width: 42px;
+            height: 40px;
+            font-size: 23px;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-label {
+            color: #65788b;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin: 32px 12px 13px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 14px 13px;
+            margin-bottom: 7px;
+            border-radius: 10px;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 500;
+            transition: 0.25s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: rgba(53,208,186,0.10);
+            color: var(--teal);
+        }
+
+        .nav-icon {
+            font-size: 18px;
+            width: 23px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .notification-badge {
+            margin-left: auto;
+            min-width: 21px;
+            height: 21px;
+            padding: 0 6px;
+            border-radius: 20px;
+            background: #ff6262;
+            color: white;
+            font-size: 10px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 25px;
+            border-top: 1px solid var(--border);
+        }
+
+        .support-box {
+            background: var(--surface);
+            padding: 17px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .support-box h4 {
+            font-size: 12px;
+            margin-bottom: 7px;
+        }
+
+        .support-box p {
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .logout {
+            width: 100%;
+            background: rgba(255,92,92,0.08);
+            color: #ff8585;
+            border: 1px solid rgba(255,92,92,0.15);
+            border-radius: 9px;
+            padding: 13px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        .logout:hover {
+            background: rgba(255,92,92,0.17);
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 30px 38px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .page-heading h2 {
+            font-size: 21px;
+            font-weight: 700;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 43px;
+            height: 43px;
+            border-radius: 13px;
+            background: linear-gradient(135deg, #35d0ba, #168d91);
+            color: #071b28;
+            display: grid;
+            place-items: center;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .user-details strong {
+            display: block;
+            font-size: 12px;
+        }
+
+        .user-details span {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 4px;
+        }
+
+        .welcome {
+            margin: 32px 0 25px;
+        }
+
+        .welcome h1 {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.7px;
+        }
+
+        .welcome h1 span {
+            color: var(--teal);
+        }
+
+        .welcome p {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 9px;
+        }
+
+        .error {
+            background: rgba(255,75,75,0.10);
+            border: 1px solid rgba(255,75,75,0.25);
+            color: #ff9292;
+            padding: 14px 17px;
+            border-radius: 10px;
+            margin-bottom: 22px;
+            font-size: 13px;
+        }
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: 1.55fr 1fr;
+            gap: 20px;
+        }
+
+        .balance-card {
+            position: relative;
+            overflow: hidden;
+            min-height: 245px;
+            padding: 29px;
+            border-radius: 18px;
+            background: linear-gradient(120deg, #123b46 0%, #10505a 55%, #087e83 100%);
+            border: 1px solid rgba(53,208,186,0.18);
+        }
+
+        .balance-card::before {
+            content: "";
+            position: absolute;
+            width: 260px;
+            height: 260px;
+            border: 1px solid rgba(255,255,255,0.10);
+            border-radius: 50%;
+            right: -65px;
+            top: -115px;
+        }
+
+        .balance-card::after {
+            content: "";
+            position: absolute;
+            width: 190px;
+            height: 190px;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 50%;
+            right: -35px;
+            bottom: -120px;
+        }
+
+        .balance-label {
+            color: #c3e7e4;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .balance-amount {
+            font-size: clamp(26px, 3vw, 37px);
+            font-weight: 800;
+            margin-top: 17px;
+            letter-spacing: -1px;
+            overflow-wrap: anywhere;
+        }
+
+        .balance-note {
+            color: #b4e2dd;
+            font-size: 11px;
+            margin-top: 10px;
+        }
+
+        .account-bottom {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            gap: 15px;
+            margin-top: 33px;
+        }
+
+        .account-label {
+            color: #b4e2dd;
+            font-size: 10px;
+            letter-spacing: 1px;
+            margin-bottom: 7px;
+        }
+
+        .account-number {
+            font-size: 14px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .card-chip {
+            width: 42px;
+            height: 32px;
+            border-radius: 7px;
+            background: linear-gradient(135deg, #d8d9b0, #8d987b);
+            opacity: 0.9;
+        }
+
+        .status-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 27px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .status-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-top h3 {
+            font-size: 14px;
+        }
+
+        .status-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 12px;
+            background: rgba(53,208,186,0.10);
+            color: var(--teal);
+            display: grid;
+            place-items: center;
+            font-size: 21px;
+        }
+
+        .status-value {
+            font-size: 25px;
+            font-weight: 800;
+            color: var(--teal);
+            margin-top: 25px;
+        }
+
+        .status-description {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 8px;
+            line-height: 1.6;
+        }
+
+        .status-line {
+            height: 4px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 10px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+
+        .status-line span {
+            display: block;
+            height: 100%;
+            width: 100%;
+            background: var(--teal);
+            border-radius: 10px;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 35px 0 17px;
+            gap: 12px;
+        }
+
+        .section-heading h3 {
+            font-size: 15px;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 17px;
+        }
+
+        .action-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 22px;
+            transition: 0.25s;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            min-width: 0;
+        }
+
+        .action-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(53,208,186,0.35);
+            background: var(--surface-light);
+        }
+
+        .action-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            background: rgba(53,208,186,0.10);
+            color: var(--teal);
+            display: grid;
+            place-items: center;
+            font-size: 21px;
+            flex-shrink: 0;
+        }
+
+        .action-card h4 {
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .action-card p {
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.5;
+        }
+
+        .action-count {
+            color: #ff8585;
+            font-weight: 800;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 17px;
+        }
+
+        .detail-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 20px;
+            min-width: 0;
+        }
+
+        .detail-label {
+            color: var(--muted);
+            font-size: 11px;
+            margin-bottom: 10px;
+        }
+
+        .detail-value {
+            font-size: 13px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .profile-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--teal);
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 18px;
+        }
+
+        .profile-link:hover {
+            color: #8af1e1;
+        }
+
+        footer {
+            border-top: 1px solid var(--border);
+            margin-top: 40px;
+            padding: 23px 0 5px;
+            text-align: center;
+            color: #718397;
+            font-size: 10px;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 1000px) {
+            .sidebar {
+                width: 220px;
+            }
+
+            .main {
+                padding: 27px 25px;
+            }
+
+            .overview-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .actions {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 700px) {
+            .layout {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 17px 18px;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .brand {
+                padding: 0 3px 15px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+            }
+
+            .brand-name {
+                font-size: 20px;
+            }
+
+            .brand-subtitle {
+                font-size: 9px;
+            }
+
+            .menu-toggle {
+                display: inline-flex;
+                flex-shrink: 0;
+            }
+
+            .nav-label {
+                display: none;
+            }
+
+            .sidebar nav {
+                display: none;
+                flex-direction: column;
+                gap: 5px;
+                padding-top: 14px;
+            }
+
+            .sidebar.nav-open nav {
+                display: flex;
+            }
+
+            .nav-link {
+                width: 100%;
+                white-space: normal;
+                padding: 13px 12px;
+                margin: 0;
+                font-size: 12px;
+            }
+
+            .sidebar-bottom {
+                display: none;
+                margin-top: 15px;
+                padding-top: 15px;
+            }
+
+            .sidebar.nav-open .sidebar-bottom {
+                display: block;
+            }
+
+            .support-box {
+                margin-bottom: 12px;
+            }
+
+            .main {
+                padding: 22px 17px;
+            }
+
+            .topbar {
+                padding-bottom: 18px;
+            }
+
+            .page-heading h2 {
+                font-size: 17px;
+            }
+
+            .page-heading p {
+                font-size: 10px;
+            }
+
+            .welcome {
+                margin: 25px 0 20px;
+            }
+
+            .welcome h1 {
+                font-size: 22px;
+                line-height: 1.4;
+            }
+
+            .welcome p {
+                line-height: 1.6;
+            }
+
+            .overview-grid {
+                grid-template-columns: 1fr;
+                gap: 13px;
+            }
+
+            .actions {
+                grid-template-columns: 1fr;
+                gap: 11px;
+            }
+
+            .action-card {
+                padding: 16px;
+            }
+
+            .details-grid {
+                grid-template-columns: 1fr;
+                gap: 11px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .user-details {
+                display: none;
+            }
+
+            .balance-card,
+            .status-card {
+                padding: 22px;
+            }
+
+            .account-number {
+                font-size: 12px;
+            }
+
+            .balance-amount {
+                font-size: 27px;
+            }
+
+            .main {
+                padding-left: 14px;
+                padding-right: 14px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar" id="customerSidebar">
+
+        <div class="brand">
+            <div>
+                <div class="brand-name">ZAH BANK</div>
+                <div class="brand-subtitle">YOUR DIGITAL BANKING PARTNER</div>
+            </div>
+
+            <button
+                    type="button"
+                    class="menu-toggle"
+                    id="menuToggle"
+                    aria-label="Open navigation menu"
+                    aria-controls="customerNavigation"
+                    aria-expanded="false">
+                ☰
+            </button>
+        </div>
+
+        <div class="nav-label">CUSTOMER MENU</div>
+
+        <nav id="customerNavigation">
+
+            <a th:href="@{/dashboard}" class="nav-link active">
+                <span class="nav-icon">▦</span>
+                Dashboard
+            </a>
+
+            <a th:href="@{/profile}" class="nav-link">
+                <span class="nav-icon">♙</span>
+                My Profile
+            </a>
+
+            <a th:href="@{/transactions}" class="nav-link">
+                <span class="nav-icon">⇄</span>
+                Transactions
+            </a>
+
+            <a th:href="@{/piggy-pots}" class="nav-link">
+                <span class="nav-icon">🐷</span>
+                Piggy Pots
+            </a>
+
+            <a th:href="@{/virtual-card}" class="nav-link">
+                <span class="nav-icon">💳</span>
+                Virtual Debit Card
+            </a>
+
+            <a th:href="@{/scheduled-payments}" class="nav-link">
+                <span class="nav-icon">◷</span>
+                Scheduled Payments
+            </a>
+
+            <a th:href="@{/notifications}" class="nav-link">
+                <span class="nav-icon">🔔</span>
+                Notifications
+
+                <span class="notification-badge"
+                      th:if="${unreadCount != null and unreadCount > 0}"
+                      th:text="${unreadCount}">
+                    0
+                </span>
+            </a>
+
+            <a th:href="@{/change-password}" class="nav-link">
+                <span class="nav-icon">♧</span>
+                Security Settings
+            </a>
+
+            <a th:href="@{/transaction-pin}" class="nav-link">
+                <span class="nav-icon">🔐</span>
+                Transaction PIN
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="support-box">
+                <h4>Need Assistance?</h4>
+                <p>Your ZAH Bank digital banking space is available whenever you need it.</p>
+            </div>
+
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="logout">
+                    ↪ &nbsp; Sign Out
+                </button>
+            </form>
+
+        </div>
+
+    </aside>
+
+    <main class="main">
+
+        <div class="topbar">
+
+            <div class="page-heading">
+                <h2>Customer Overview</h2>
+                <p>Your personal banking command center</p>
+            </div>
+
+            <div class="user-info">
+                <div class="avatar"
+                     th:text="${#strings.substring(customer.fullName, 0, 1)}">
+                    C
+                </div>
+
+                <div class="user-details">
+                    <strong th:text="${customer.fullName}">Customer Name</strong>
+                    <span>Personal Account</span>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="error"
+             th:if="${error}"
+             th:text="${error}">
+        </div>
+
+        <section class="welcome">
+            <h1>
+                Welcome back, <span th:text="${customer.fullName}">Customer</span>
+            </h1>
+
+            <p>Here is your account overview and banking information.</p>
+        </section>
+
+        <section class="overview-grid">
+
+            <div class="balance-card">
+
+                <div class="balance-label">TOTAL AVAILABLE BALANCE</div>
+
+                <div class="balance-amount">
+                    Rs. <span th:text="${#numbers.formatDecimal(customer.balance, 1, 2)}">0.00</span>
+                </div>
+
+                <div class="balance-note">
+                    Your current account balance
+                </div>
+
+                <div class="account-bottom">
+
+                    <div>
+                        <div class="account-label">ACCOUNT NUMBER</div>
+                        <div class="account-number"
+                             th:text="${customer.accountNumber}">
+                            ZAH000000
+                        </div>
+                    </div>
+
+                    <div class="card-chip"></div>
+
+                </div>
+
+            </div>
+
+            <div class="status-card">
+
+                <div class="status-top">
+                    <h3>Account Status</h3>
+                    <div class="status-icon">✓</div>
+                </div>
+
+                <div>
+                    <div class="status-value">Active</div>
+
+                    <p class="status-description">
+                        Your account is currently active and available for banking operations.
+                    </p>
+
+                    <div class="status-line">
+                        <span></span>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <div class="section-heading">
+            <div>
+                <h3>Quick Access</h3>
+                <p>Manage your banking activities</p>
+            </div>
+        </div>
+
+        <section class="actions">
+
+            <a th:href="@{/transactions}" class="action-card">
+                <div class="action-icon">⇄</div>
+                <div>
+                    <h4>Transactions</h4>
+                    <p>View your transaction history</p>
+                </div>
+            </a>
+
+            <a th:href="@{/profile}" class="action-card">
+                <div class="action-icon">♙</div>
+                <div>
+                    <h4>My Profile</h4>
+                    <p>Manage your personal information</p>
+                </div>
+            </a>
+
+            <a th:href="@{/change-password}" class="action-card">
+                <div class="action-icon">⌑</div>
+                <div>
+                    <h4>Security</h4>
+                    <p>Update your account password</p>
+                </div>
+            </a>
+
+            <a th:href="@{/transaction-pin}" class="action-card">
+                <div class="action-icon">🔐</div>
+                <div>
+                    <h4>Transaction PIN</h4>
+                    <p>Manage your transfer security PIN</p>
+                </div>
+            </a>
+
+            <a th:href="@{/piggy-pots}" class="action-card">
+                <div class="action-icon">🐷</div>
+                <div>
+                    <h4>Piggy Pots</h4>
+                    <p>Create savings goals and grow your savings</p>
+                </div>
+            </a>
+
+            <a th:href="@{/virtual-card}" class="action-card">
+                <div class="action-icon">💳</div>
+                <div>
+                    <h4>Virtual Debit Card</h4>
+                    <p>Generate and manage your digital debit card</p>
+                </div>
+            </a>
+
+            <a th:href="@{/scheduled-payments}" class="action-card">
+                <div class="action-icon">◷</div>
+                <div>
+                    <h4>Scheduled Payments</h4>
+                    <p>Plan and manage your future transfers</p>
+                </div>
+            </a>
+
+            <a th:href="@{/notifications}" class="action-card">
+                <div class="action-icon">🔔</div>
+                <div>
+                    <h4>Notifications</h4>
+                    <p>
+                        View your account notifications
+                        <span class="action-count"
+                              th:if="${unreadCount != null and unreadCount > 0}">
+                            (<span th:text="${unreadCount}">0</span> unread)
+                        </span>
+                    </p>
+                </div>
+            </a>
+
+        </section>
+
+        <div class="section-heading">
+            <div>
+                <h3>Account Information</h3>
+                <p>Your registered banking details</p>
+            </div>
+        </div>
+
+        <section class="details-grid">
+
+            <div class="detail-box">
+                <div class="detail-label">CUSTOMER NAME</div>
+                <div class="detail-value"
+                     th:text="${customer.fullName}">
+                    Customer Name
+                </div>
+            </div>
+
+            <div class="detail-box">
+                <div class="detail-label">REGISTERED EMAIL</div>
+                <div class="detail-value"
+                     th:text="${customer.email}">
+                    customer@email.com
+                </div>
+            </div>
+
+            <div class="detail-box">
+                <div class="detail-label">ACCOUNT NUMBER</div>
+                <div class="detail-value"
+                     th:text="${customer.accountNumber}">
+                    ZAH000000
+                </div>
+            </div>
+
+            <div class="detail-box">
+                <div class="detail-label">ACCOUNT TYPE</div>
+                <div class="detail-value">Personal Banking</div>
+            </div>
+
+        </section>
+
+        <a th:href="@{/profile}" class="profile-link">
+            View Complete Profile <span>→</span>
+        </a>
+
+        <footer>
+            © 2026 ZAH Bank. All Rights Reserved.
+            <br>
+            Your Money. Your Control. Your Digital Bank.
+        </footer>
+
+    </main>
+
+</div>
+
+<script>
+    const sidebar = document.getElementById("customerSidebar");
+    const menuToggle = document.getElementById("menuToggle");
+    const navigation = document.getElementById("customerNavigation");
+
+    menuToggle.addEventListener("click", function () {
+        const isOpen = sidebar.classList.toggle("nav-open");
+
+        menuToggle.setAttribute("aria-expanded", isOpen);
+        menuToggle.setAttribute(
+            "aria-label",
+            isOpen ? "Close navigation menu" : "Open navigation menu"
+        );
+
+        menuToggle.textContent = isOpen ? "✕" : "☰";
+    });
+
+    navigation.addEventListener("click", function (event) {
+        if (event.target.closest("a")) {
+            sidebar.classList.remove("nav-open");
+            menuToggle.setAttribute("aria-expanded", "false");
+            menuToggle.setAttribute("aria-label", "Open navigation menu");
+            menuToggle.textContent = "☰";
+        }
+    });
+</script>
+
+<!-- MOBILE BOTTOM NAVIGATION -->
+<div th:replace="~{fragments/customer-bottom-nav :: bottomNavigation}"></div>
+
+</body>
+</html>

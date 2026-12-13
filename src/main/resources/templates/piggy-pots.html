@@ -1,0 +1,462 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Piggy Pots | ZAH Bank</title>
+
+    <link rel="icon" type="image/png" href="/images/icon-192.png">
+    <link rel="apple-touch-icon" href="/images/icon-192.png">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #081321;
+            color: #f4f8fb;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            padding: 20px 7%;
+            background: #101f30;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .brand {
+            color: #35d0ba;
+            font-size: 23px;
+            font-weight: bold;
+        }
+
+        .navbar a {
+            color: #9aabba;
+            text-decoration: none;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1150px;
+            margin: 40px auto;
+        }
+
+        .heading {
+            margin-bottom: 30px;
+        }
+
+        .heading h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .heading p {
+            color: #9aabba;
+            line-height: 1.6;
+        }
+
+        .card {
+            background: #101f30;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .card h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .field label {
+            color: #9aabba;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border-radius: 9px;
+            border: 1px solid rgba(255,255,255,0.12);
+            background: #162a3d;
+            color: #f4f8fb;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #35d0ba;
+        }
+
+        button {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 9px;
+            background: #35d0ba;
+            color: #081321;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.88;
+        }
+
+        .create-btn {
+            margin-top: 20px;
+        }
+
+        .pots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .pot-card {
+            background: #101f30;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 15px;
+            padding: 23px;
+        }
+
+        .pot-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .pot-top h3 {
+            font-size: 19px;
+            overflow-wrap: anywhere;
+        }
+
+        .status {
+            color: #35d0ba;
+            font-size: 12px;
+        }
+
+        .amount {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        .muted {
+            color: #9aabba;
+            font-size: 13px;
+        }
+
+        progress {
+            width: 100%;
+            height: 10px;
+            margin: 17px 0;
+            accent-color: #35d0ba;
+        }
+
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .actions input {
+            margin-bottom: 10px;
+        }
+
+        .actions form {
+            min-width: 0;
+        }
+
+        .withdraw-btn {
+            background: #263b50;
+            color: #f4f8fb;
+        }
+
+        .message {
+            padding: 14px;
+            border-radius: 9px;
+            margin-bottom: 20px;
+        }
+
+        .success {
+            background: rgba(53,208,186,0.12);
+            color: #35d0ba;
+        }
+
+        .error {
+            background: rgba(255,80,80,0.12);
+            color: #ff8585;
+        }
+
+        .empty {
+            text-align: center;
+            color: #9aabba;
+            padding: 35px 10px;
+        }
+
+        footer {
+            text-align: center;
+            color: #718397;
+            padding: 30px 15px;
+        }
+
+        @media(max-width: 650px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .heading h1 {
+                font-size: 26px;
+            }
+
+            .navbar {
+                padding: 17px 5%;
+            }
+
+            .container {
+                width: 92%;
+                margin-top: 25px;
+            }
+
+            .card {
+                padding: 19px;
+            }
+
+            .actions {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="brand">ZAH BANK</div>
+    <a th:href="@{/dashboard}">← Back to Dashboard</a>
+</nav>
+
+<main class="container">
+
+    <section class="heading">
+        <h1>My Piggy Pots</h1>
+        <p>
+            Create savings goals, manage your money
+            and track your financial progress.
+        </p>
+    </section>
+
+    <div th:if="${success}"
+         class="message success"
+         th:text="${success}">
+    </div>
+
+    <div th:if="${error}"
+         class="message error"
+         th:text="${error}">
+    </div>
+
+    <!-- CREATE SAVINGS POT -->
+
+    <section class="card">
+
+        <h2>Create New Savings Pot</h2>
+
+        <form th:action="@{/piggy-pots/create}" method="post">
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <div class="form-grid">
+
+                <div class="field">
+                    <label>Savings Goal Name</label>
+                    <input type="text"
+                           name="potName"
+                           placeholder="e.g. New Laptop"
+                           maxlength="40"
+                           required>
+                </div>
+
+                <div class="field">
+                    <label>Target Amount (PKR)</label>
+                    <input type="number"
+                           name="targetAmount"
+                           placeholder="50000"
+                           min="0.01"
+                           step="0.01"
+                           required>
+                </div>
+
+            </div>
+
+            <button type="submit" class="create-btn">
+                + Create Savings Pot
+            </button>
+
+        </form>
+
+    </section>
+
+    <!-- SAVINGS POTS -->
+
+    <section>
+
+        <h2 style="margin-bottom:20px;">
+            Your Savings Goals
+        </h2>
+
+        <div class="pots-grid"
+             th:if="${pots != null and !pots.isEmpty()}">
+
+            <div class="pot-card"
+                 th:each="pot : ${pots}">
+
+                <div class="pot-top">
+                    <h3 th:text="${pot.potName}">
+                        Savings Goal
+                    </h3>
+
+                    <span class="status"
+                          th:text="${pot.status}">
+                        ACTIVE
+                    </span>
+                </div>
+
+                <div class="amount">
+                    PKR
+                    <span th:text="${#numbers.formatDecimal(pot.savedAmount, 1, 2)}">
+                        0.00
+                    </span>
+                </div>
+
+                <p class="muted">
+                    Target:
+                    PKR
+                    <span th:text="${#numbers.formatDecimal(pot.targetAmount, 1, 2)}">
+                        0.00
+                    </span>
+                </p>
+
+                <progress
+                        th:value="${pot.savedAmount}"
+                        th:max="${pot.targetAmount > 0 ? pot.targetAmount : 1}">
+                </progress>
+
+                <p class="muted">
+                    Remaining:
+                    PKR
+                    <span th:text="${#numbers.formatDecimal(
+                        (pot.targetAmount > pot.savedAmount ? pot.targetAmount - pot.savedAmount : 0),
+                        1, 2
+                    )}">
+                        0.00
+                    </span>
+                </p>
+
+                <div class="actions"
+                     th:if="${pot.status == 'ACTIVE'}">
+
+                    <form th:action="@{/piggy-pots/deposit}"
+                          method="post">
+
+                        <input type="hidden"
+                               th:name="${_csrf.parameterName}"
+                               th:value="${_csrf.token}">
+
+                        <input type="hidden"
+                               name="potId"
+                               th:value="${pot.potId}">
+
+                        <input type="number"
+                               name="amount"
+                               placeholder="Deposit amount"
+                               min="0.01"
+                               step="0.01"
+                               required>
+
+                        <button type="submit">
+                            Add Money
+                        </button>
+
+                    </form>
+
+                    <form th:action="@{/piggy-pots/withdraw}"
+                          method="post">
+
+                        <input type="hidden"
+                               th:name="${_csrf.parameterName}"
+                               th:value="${_csrf.token}">
+
+                        <input type="hidden"
+                               name="potId"
+                               th:value="${pot.potId}">
+
+                        <input type="number"
+                               name="amount"
+                               placeholder="Withdraw amount"
+                               min="0.01"
+                               step="0.01"
+                               required>
+
+                        <button type="submit"
+                                class="withdraw-btn">
+                            Withdraw
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="card empty"
+             th:if="${pots == null or pots.isEmpty()}">
+
+            <h3>No Savings Pots Yet</h3>
+
+            <p style="margin-top:10px;">
+                Create your first savings goal to get started.
+            </p>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    © 2026 ZAH Bank. All Rights Reserved.
+</footer>
+
+<!-- MOBILE BOTTOM NAVIGATION -->
+<div th:replace="~{fragments/customer-bottom-nav :: bottomNavigation}"></div>
+
+</body>
+</html>

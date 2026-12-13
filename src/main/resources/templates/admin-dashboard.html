@@ -1,0 +1,974 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Command Center | ZAH Bank</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="icon" type="image/png" href="/images/icon-192.png">
+    <link rel="apple-touch-icon" href="/images/icon-192.png">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #081321;
+            --sidebar: #0b1929;
+            --surface: #101f30;
+            --surface-light: #162a3d;
+            --teal: #35d0ba;
+            --text: #f4f8fb;
+            --muted: #9aabba;
+            --border: rgba(255,255,255,0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 245px;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            padding: 27px 18px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            padding: 0 12px 30px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand h2 {
+            color: var(--teal);
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .brand p {
+            color: var(--muted);
+            font-size: 9px;
+            letter-spacing: 1.5px;
+            margin-top: 6px;
+        }
+
+        .admin-label {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 6px 10px;
+            border-radius: 5px;
+            background: rgba(53,208,186,0.10);
+            color: var(--teal);
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .nav-heading {
+            color: #64798d;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 28px 12px 13px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 12px;
+            margin-bottom: 6px;
+            border-radius: 9px;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 600;
+            transition: 0.25s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: rgba(53,208,186,0.10);
+            color: var(--teal);
+        }
+
+        .nav-icon {
+            width: 20px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255,90,90,0.09);
+            border: 1px solid rgba(255,90,90,0.16);
+            color: #ff9292;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,90,90,0.17);
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 30px 38px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        .breadcrumb {
+            color: var(--muted);
+            font-size: 10px;
+            margin-bottom: 8px;
+        }
+
+        .breadcrumb span {
+            color: var(--teal);
+        }
+
+        .topbar h1 {
+            font-size: 23px;
+            font-weight: 800;
+        }
+
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 9px 13px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .avatar {
+            width: 37px;
+            height: 37px;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #35d0ba, #087e83);
+            color: #061b27;
+            font-weight: 800;
+            font-size: 13px;
+        }
+
+        .admin-profile strong {
+            display: block;
+            font-size: 11px;
+        }
+
+        .admin-profile small {
+            color: var(--muted);
+            font-size: 9px;
+            display: block;
+            margin-top: 4px;
+        }
+
+        .welcome-banner {
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            padding: 30px 32px;
+            margin-bottom: 26px;
+            border-radius: 15px;
+            background: linear-gradient(115deg, #123443, #10505a 65%, #087b80);
+            border: 1px solid rgba(53,208,186,0.15);
+        }
+
+        .welcome-banner::after {
+            content: "";
+            position: absolute;
+            width: 260px;
+            height: 260px;
+            border: 1px solid rgba(255,255,255,0.09);
+            border-radius: 50%;
+            right: 70px;
+            top: -145px;
+        }
+
+        .welcome-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-tag {
+            color: #a8e9df;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .welcome-banner h2 {
+            font-size: 24px;
+            margin-bottom: 9px;
+        }
+
+        .welcome-banner p {
+            color: #c1e4e1;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .welcome-mark {
+            position: relative;
+            z-index: 1;
+            width: 80px;
+            height: 80px;
+            flex-shrink: 0;
+            border: 1px solid rgba(255,255,255,0.18);
+            background: rgba(255,255,255,0.10);
+            border-radius: 23px;
+            display: grid;
+            place-items: center;
+            font-size: 37px;
+        }
+
+        .message {
+            padding: 14px 17px;
+            margin-bottom: 22px;
+            border-radius: 9px;
+            background: rgba(255,80,80,0.10);
+            border: 1px solid rgba(255,80,80,0.20);
+            color: #ffaaaa;
+            font-size: 11px;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .section-heading h2 {
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 6px;
+        }
+
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: #7ee5b5;
+            font-size: 9px;
+            font-weight: 700;
+        }
+
+        .live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #53d99d;
+            box-shadow: 0 0 9px rgba(83,217,157,0.6);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 17px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            position: relative;
+            overflow: hidden;
+            padding: 23px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            transition: 0.25s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(53,208,186,0.30);
+        }
+
+        .stat-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 21px;
+        }
+
+        .stat-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
+            display: grid;
+            place-items: center;
+            font-size: 19px;
+        }
+
+        .icon-teal {
+            color: #35d0ba;
+            background: rgba(53,208,186,0.11);
+        }
+
+        .icon-blue {
+            color: #7ab8ff;
+            background: rgba(122,184,255,0.11);
+        }
+
+        .icon-purple {
+            color: #c4a0ff;
+            background: rgba(196,160,255,0.11);
+        }
+
+        .stat-category {
+            color: #8296a9;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .stat-card h3 {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            color: var(--text);
+            font-size: 27px;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        .stat-caption {
+            color: #71879a;
+            font-size: 9px;
+            margin-top: 10px;
+        }
+
+        .management-grid {
+            display: grid;
+            grid-template-columns: 1.25fr 0.75fr;
+            gap: 18px;
+        }
+
+        .management-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 25px;
+        }
+
+        .management-panel h2 {
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .management-panel .description {
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.7;
+            margin-bottom: 22px;
+        }
+
+        .management-links {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .management-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 17px 13px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: #0b1929;
+            transition: 0.25s;
+        }
+
+        .management-link:hover {
+            border-color: rgba(53,208,186,0.40);
+            background: rgba(53,208,186,0.06);
+            transform: translateY(-2px);
+        }
+
+        .management-link-icon {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            border-radius: 10px;
+            background: rgba(53,208,186,0.10);
+            color: var(--teal);
+            font-size: 17px;
+        }
+
+        .management-link strong {
+            display: block;
+            font-size: 10px;
+        }
+
+        .management-link small {
+            display: block;
+            color: var(--muted);
+            font-size: 9px;
+            margin-top: 5px;
+        }
+
+        .fraud-link {
+            border-color: rgba(255,107,122,0.20);
+        }
+
+        .fraud-link .management-link-icon {
+            background: rgba(255,107,122,0.10);
+            color: #ff7b8b;
+        }
+
+        .fraud-link:hover {
+            border-color: rgba(255,107,122,0.5);
+            background: rgba(255,107,122,0.05);
+        }
+
+        .security-status {
+            padding: 19px;
+            border-radius: 11px;
+            background: #0b1929;
+            border: 1px solid var(--border);
+        }
+
+        .status-top {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .status-icon {
+            width: 39px;
+            height: 39px;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            background: rgba(53,208,186,0.11);
+            color: var(--teal);
+            font-size: 18px;
+        }
+
+        .status-top strong {
+            font-size: 11px;
+        }
+
+        .status-top small {
+            display: block;
+            color: var(--muted);
+            font-size: 9px;
+            margin-top: 5px;
+        }
+
+        .status-line {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 1px solid var(--border);
+            padding-top: 13px;
+            margin-top: 13px;
+            font-size: 10px;
+        }
+
+        .status-line span:first-child {
+            color: var(--muted);
+        }
+
+        .status-ok {
+            color: #75dfad;
+            font-weight: 700;
+        }
+
+        footer {
+            border-top: 1px solid var(--border);
+            margin-top: 35px;
+            padding: 22px 0 10px;
+            color: #718397;
+            font-size: 9px;
+            text-align: center;
+        }
+
+        @media(max-width: 1050px) {
+            .sidebar {
+                width: 215px;
+            }
+
+            .main {
+                padding: 27px 24px;
+            }
+
+            .management-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 750px) {
+            .dashboard {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 16px;
+            }
+
+            .brand {
+                padding: 0 5px 15px;
+            }
+
+            .nav-heading {
+                padding: 17px 5px 10px;
+            }
+
+            .sidebar nav {
+                display: flex;
+                gap: 7px;
+                overflow-x: auto;
+                padding-bottom: 5px;
+            }
+
+            .nav-link {
+                flex-shrink: 0;
+                margin: 0;
+                padding: 11px;
+            }
+
+            .sidebar-bottom {
+                margin-top: 12px;
+                padding-top: 12px;
+            }
+
+            .logout-btn {
+                width: auto;
+                padding: 10px 18px;
+            }
+
+            .main {
+                padding: 24px 18px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media(max-width: 480px) {
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .topbar h1 {
+                font-size: 20px;
+            }
+
+            .welcome-banner {
+                padding: 23px 20px;
+            }
+
+            .welcome-banner h2 {
+                font-size: 19px;
+            }
+
+            .welcome-mark {
+                width: 55px;
+                height: 55px;
+                font-size: 25px;
+                border-radius: 15px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-card {
+                padding: 20px;
+            }
+
+            .stat-value {
+                font-size: 25px;
+            }
+
+            .management-panel {
+                padding: 19px;
+            }
+
+            .management-links {
+                grid-template-columns: 1fr;
+            }
+
+            .section-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <h2>ZAH BANK</h2>
+            <p>YOUR MONEY. YOUR CONTROL.</p>
+            <span class="admin-label">ADMINISTRATOR</span>
+        </div>
+
+        <div class="nav-heading">MAIN MENU</div>
+
+        <nav>
+
+            <a href="/admin/dashboard" class="nav-link active">
+                <span class="nav-icon">▦</span>
+                Dashboard
+            </a>
+
+            <a href="/admin/customers" class="nav-link">
+                <span class="nav-icon">♙</span>
+                Manage Customers
+            </a>
+
+            <a href="/admin/transactions" class="nav-link">
+                <span class="nav-icon">⇄</span>
+                All Transactions
+            </a>
+
+            <a href="/admin/officers" class="nav-link">
+                <span class="nav-icon">♙</span>
+                Manage Officers
+            </a>
+
+            <a href="/admin/fraud-alerts" class="nav-link">
+                <span class="nav-icon">⚠</span>
+                Fraud Monitoring
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="logout-btn">
+                    ↪ &nbsp; Logout from Account
+                </button>
+            </form>
+
+        </div>
+
+    </aside>
+
+    <main class="main">
+
+        <div class="topbar">
+
+            <div>
+                <div class="breadcrumb">
+                    ZAH BANK &nbsp; / &nbsp; <span>ADMINISTRATION</span>
+                </div>
+
+                <h1>Admin Command Center</h1>
+            </div>
+
+            <div class="admin-profile">
+
+                <div class="avatar">A</div>
+
+                <div>
+                    <strong>Administrator</strong>
+                    <small>Bank Management</small>
+                </div>
+
+            </div>
+
+        </div>
+
+        <section class="welcome-banner">
+
+            <div class="welcome-content">
+
+                <div class="welcome-tag">EXECUTIVE OVERVIEW</div>
+
+                <h2>Welcome, Administrator!</h2>
+
+                <p>
+                    Monitor financial activity, manage customer accounts
+                    and oversee ZAH Bank operations from one central place.
+                </p>
+
+            </div>
+
+            <div class="welcome-mark">⌂</div>
+
+        </section>
+
+        <div th:if="${error}"
+             class="message"
+             th:text="${error}">
+        </div>
+
+        <div class="section-heading">
+
+            <div>
+                <h2>Banking Overview</h2>
+                <p>Current figures retrieved from ZAH Bank records.</p>
+            </div>
+
+            <div class="live-indicator">
+                <span class="live-dot"></span>
+                SYSTEM OVERVIEW
+            </div>
+
+        </div>
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <div class="stat-icon icon-teal">♙</div>
+                    <span class="stat-category">CUSTOMERS</span>
+                </div>
+
+                <h3>Total Customers</h3>
+
+                <div class="stat-value"
+                     th:text="${totalCustomers != null ? totalCustomers : '--'}">
+                    0
+                </div>
+
+                <div class="stat-caption">
+                    Registered bank customers
+                </div>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <div class="stat-icon icon-blue">₨</div>
+                    <span class="stat-category">FINANCIAL</span>
+                </div>
+
+                <h3>Total Bank Balance</h3>
+
+                <div class="stat-value"
+                     th:text="${totalBalance != null ? 'PKR ' + #numbers.formatDecimal(totalBalance, 1, 2) : 'PKR --'}">
+                    PKR 0
+                </div>
+
+                <div class="stat-caption">
+                    Combined customer balances
+                </div>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+                    <div class="stat-icon icon-purple">⇄</div>
+                    <span class="stat-category">ACTIVITY</span>
+                </div>
+
+                <h3>Total Transactions</h3>
+
+                <div class="stat-value"
+                     th:text="${totalTransactions != null ? totalTransactions : '--'}">
+                    0
+                </div>
+
+                <div class="stat-caption">
+                    Recorded banking transactions
+                </div>
+
+            </div>
+
+        </section>
+
+        <div class="section-heading">
+
+            <div>
+                <h2>Administration & Operations</h2>
+                <p>Access the main management modules.</p>
+            </div>
+
+        </div>
+
+        <section class="management-grid">
+
+            <div class="management-panel">
+
+                <h2>Management Workspace</h2>
+
+                <p class="description">
+                    Control customer records, manage bank officers and review banking activity
+                    through the administration modules.
+                </p>
+
+                <div class="management-links">
+
+                    <a href="/admin/customers" class="management-link">
+
+                        <div class="management-link-icon">♙</div>
+
+                        <div>
+                            <strong>Manage Customers</strong>
+                            <small>View and manage customer accounts</small>
+                        </div>
+
+                    </a>
+
+                    <a href="/admin/transactions" class="management-link">
+
+                        <div class="management-link-icon">⇄</div>
+
+                        <div>
+                            <strong>All Transactions</strong>
+                            <small>Review recorded transactions</small>
+                        </div>
+
+                    </a>
+
+                    <a href="/admin/officers" class="management-link">
+
+                        <div class="management-link-icon">♙</div>
+
+                        <div>
+                            <strong>Manage Officers</strong>
+                            <small>Create and manage bank officer accounts</small>
+                        </div>
+
+                    </a>
+
+                    <a href="/admin/fraud-alerts" class="management-link fraud-link">
+
+                        <div class="management-link-icon">⚠</div>
+
+                        <div>
+                            <strong>Fraud Monitoring</strong>
+                            <small>Review suspicious transaction alerts</small>
+                        </div>
+
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="management-panel">
+
+                <h2>System Information</h2>
+
+                <p class="description">
+                    General information about your banking administration
+                    environment.
+                </p>
+
+                <div class="security-status">
+
+                    <div class="status-top">
+
+                        <div class="status-icon">◇</div>
+
+                        <div>
+                            <strong>ZAH Bank Administration</strong>
+                            <small>Management environment</small>
+                        </div>
+
+                    </div>
+
+                    <div class="status-line">
+                        <span>Platform</span>
+                        <span class="status-ok">ZAH Bank</span>
+                    </div>
+
+                    <div class="status-line">
+                        <span>Access Level</span>
+                        <span class="status-ok">Administrator</span>
+                    </div>
+
+                    <div class="status-line">
+                        <span>Dashboard</span>
+                        <span class="status-ok">Available</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <footer>
+            © 2026 ZAH Bank. All Rights Reserved.
+            <br><br>
+            Your Money. Your Control. Your Digital Bank.
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,504 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Confirm Transfer | ZAH Bank</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="icon" type="image/png" href="/images/icon-192.png">
+    <link rel="apple-touch-icon" href="/images/icon-192.png">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #081321;
+            --surface: #101f30;
+            --surface-light: #162a3d;
+            --teal: #35d0ba;
+            --text: #f4f8fb;
+            --muted: #9aabba;
+            --border: rgba(255,255,255,0.08);
+            --green: #53dda7;
+            --red: #ff8585;
+            --blue: #83b8ff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background:
+                    radial-gradient(circle at 50% 0%, rgba(53,208,186,0.09), transparent 40%),
+                    var(--bg);
+            color: var(--text);
+        }
+
+        header {
+            min-height: 78px;
+            padding: 0 7%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #0b1929;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand-name {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: var(--teal);
+        }
+
+        .brand-tagline {
+            color: var(--muted);
+            font-size: 9px;
+            letter-spacing: 1.3px;
+            margin-top: 5px;
+        }
+
+        .header-link {
+            color: var(--teal);
+            border: 1px solid rgba(53,208,186,0.22);
+            padding: 10px 16px;
+            border-radius: 9px;
+            font-size: 11px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 570px;
+            margin: 55px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 25px 70px rgba(0,0,0,0.25);
+        }
+
+        .card-header {
+            text-align: center;
+            padding: 34px 28px 27px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .security-icon {
+            width: 62px;
+            height: 62px;
+            margin: 0 auto 19px;
+            display: grid;
+            place-items: center;
+            border-radius: 18px;
+            background: rgba(131,184,255,0.10);
+            color: var(--blue);
+            font-size: 28px;
+        }
+
+        .eyebrow {
+            color: var(--teal);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-size: 23px;
+            font-weight: 800;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.7;
+            margin-top: 10px;
+        }
+
+        .card-body {
+            padding: 27px 30px 30px;
+        }
+
+        .recipient-box {
+            padding: 21px;
+            background: #0b1929;
+            border: 1px solid rgba(131,184,255,0.18);
+            border-radius: 13px;
+        }
+
+        .recipient-label {
+            color: var(--blue);
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            margin-bottom: 17px;
+        }
+
+        .recipient-avatar {
+            width: 46px;
+            height: 46px;
+            display: grid;
+            place-items: center;
+            background: rgba(53,208,186,0.12);
+            border: 1px solid rgba(53,208,186,0.20);
+            border-radius: 13px;
+            color: var(--teal);
+            font-size: 19px;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .recipient-name {
+            font-size: 17px;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        .account-number {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 7px;
+            overflow-wrap: anywhere;
+        }
+
+        .details {
+            margin-top: 22px;
+            padding: 18px 0;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 16px;
+        }
+
+        .detail-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .detail-label {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .detail-value {
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 700;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .transfer-amount {
+            color: var(--teal);
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .warning {
+            display: flex;
+            gap: 11px;
+            padding: 14px;
+            margin-top: 20px;
+            background: rgba(255,190,92,0.07);
+            border: 1px solid rgba(255,190,92,0.17);
+            border-radius: 10px;
+            color: #f0c98b;
+            font-size: 10px;
+            line-height: 1.7;
+        }
+
+        .pin-heading {
+            margin-top: 26px;
+            margin-bottom: 13px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .pin-input {
+            width: 100%;
+            height: 51px;
+            padding: 0 15px;
+            background: #0b1929;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            outline: none;
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: 9px;
+            transition: 0.2s;
+        }
+
+        .pin-input:focus {
+            border-color: var(--teal);
+            box-shadow: 0 0 0 3px rgba(53,208,186,0.07);
+        }
+
+        .pin-hint {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 8px;
+            line-height: 1.6;
+        }
+
+        .confirm-btn {
+            width: 100%;
+            min-height: 48px;
+            margin-top: 23px;
+            background: var(--teal);
+            color: #071b28;
+            border: none;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        .confirm-btn:hover {
+            background: #68e7d4;
+            transform: translateY(-1px);
+        }
+
+        .cancel-btn {
+            display: block;
+            text-align: center;
+            margin-top: 16px;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .cancel-btn:hover {
+            color: var(--teal);
+        }
+
+        .footer-note {
+            text-align: center;
+            color: #718397;
+            font-size: 10px;
+            line-height: 1.8;
+            margin-top: 23px;
+        }
+
+        @media(max-width: 500px) {
+            header {
+                padding: 0 16px;
+            }
+
+            .brand-name {
+                font-size: 19px;
+            }
+
+            .header-link {
+                padding: 9px 11px;
+                font-size: 10px;
+            }
+
+            .container {
+                margin: 30px auto;
+                padding: 0 14px;
+            }
+
+            .card-header {
+                padding: 28px 18px 22px;
+            }
+
+            .card-body {
+                padding: 22px 18px;
+            }
+
+            h1 {
+                font-size: 20px;
+            }
+
+            .recipient-box {
+                padding: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+
+    <div>
+        <div class="brand-name">ZAH BANK</div>
+        <div class="brand-tagline">YOUR MONEY. YOUR CONTROL.</div>
+    </div>
+
+    <a th:href="@{/transactions}" class="header-link">
+        ← Transactions
+    </a>
+
+</header>
+
+<main class="container">
+
+    <section class="card">
+
+        <div class="card-header">
+
+            <div class="security-icon">⇄</div>
+
+            <div class="eyebrow">SECURE TRANSFER AUTHORIZATION</div>
+
+            <h1>Review Your Transfer</h1>
+
+            <p class="subtitle">
+                Verify the recipient's identity and transfer amount
+                carefully before authorizing this transaction.
+            </p>
+
+        </div>
+
+        <div class="card-body">
+
+            <!-- RECIPIENT DETAILS -->
+
+            <div class="recipient-box">
+
+                <div class="recipient-label">
+                    REGISTERED RECIPIENT
+                </div>
+
+                <div class="recipient-avatar"
+                     th:text="${#strings.substring(receiverName, 0, 1).toUpperCase()}">
+                    R
+                </div>
+
+                <div class="recipient-name"
+                     th:text="${receiverName}">
+                    Recipient Name
+                </div>
+
+                <div class="account-number">
+                    Account:
+                    <span th:text="${receiverAccountNumber}"></span>
+                </div>
+
+            </div>
+
+            <!-- TRANSFER DETAILS -->
+
+            <div class="details">
+
+                <div class="detail-row">
+
+                    <span class="detail-label">
+                        Transfer Amount
+                    </span>
+
+                    <span class="transfer-amount"
+                          th:text="${'PKR ' + #numbers.formatDecimal(amount, 1, 2)}">
+                    </span>
+
+                </div>
+
+                <div class="detail-row">
+
+                    <span class="detail-label">
+                        Transfer Method
+                    </span>
+
+                    <span class="detail-value">
+                        Internal ZAH Transfer
+                    </span>
+
+                </div>
+
+                <div class="detail-row">
+
+                    <span class="detail-label">
+                        Transaction Status
+                    </span>
+
+                    <span class="detail-value" style="color: #f0c98b;">
+                        Awaiting Authorization
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="warning">
+                <span>⚠</span>
+
+                <span>
+                    Please make sure the recipient name and account number
+                    are correct. Once authorized, this demo transfer
+                    will update both account balances.
+                </span>
+            </div>
+
+            <!-- PIN AUTHORIZATION -->
+
+            <form th:action="@{/transaction/confirm-transfer}"
+                  method="post">
+
+                <h3 class="pin-heading">
+                    Enter Transaction PIN
+                </h3>
+
+                <input type="password"
+                       name="transactionPin"
+                       class="pin-input"
+                       inputmode="numeric"
+                       pattern="[0-9]{4}"
+                       minlength="4"
+                       maxlength="4"
+                       autocomplete="off"
+                       placeholder="••••"
+                       title="Enter your 4-digit Transaction PIN"
+                       required>
+
+                <div class="pin-hint">
+                    Enter your registered 4-digit Transaction PIN
+                    to authorize this transfer.
+                </div>
+
+                <button type="submit" class="confirm-btn">
+                    Confirm & Transfer Money →
+                </button>
+
+            </form>
+
+            <a th:href="@{/transactions}" class="cancel-btn">
+                Cancel Transfer
+            </a>
+
+            <div class="footer-note">
+                🔐 Your transaction PIN is protected using password hashing.
+                <br>
+                ZAH Bank Academic Demo System.
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

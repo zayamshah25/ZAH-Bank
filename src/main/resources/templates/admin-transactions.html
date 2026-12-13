@@ -1,0 +1,962 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Transaction Audit Center | ZAH Bank</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="icon" type="image/png" href="/images/icon-192.png">
+    <link rel="apple-touch-icon" href="/images/icon-192.png">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #081321;
+            --surface: #101f30;
+            --surface-light: #162a3d;
+            --teal: #35d0ba;
+            --text: #f4f8fb;
+            --muted: #9aabba;
+            --border: rgba(255,255,255,0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* HEADER */
+
+        header {
+            min-height: 78px;
+            padding: 0 6%;
+            background: #0b1929;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand h2 {
+            color: var(--teal);
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .brand p {
+            color: var(--muted);
+            font-size: 9px;
+            letter-spacing: 1.5px;
+            margin-top: 5px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .audit-label {
+            padding: 8px 12px;
+            border-radius: 7px;
+            color: var(--teal);
+            background: rgba(53,208,186,0.09);
+            border: 1px solid rgba(53,208,186,0.17);
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .dashboard-link {
+            padding: 10px 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 10px;
+            font-weight: 600;
+            transition: 0.25s;
+        }
+
+        .dashboard-link:hover {
+            color: var(--teal);
+            border-color: var(--teal);
+        }
+
+        /* MAIN */
+
+        .container {
+            max-width: 1500px;
+            margin: 42px auto;
+            padding: 0 28px;
+        }
+
+        .breadcrumb {
+            color: var(--muted);
+            font-size: 10px;
+            margin-bottom: 13px;
+        }
+
+        .breadcrumb span {
+            color: var(--teal);
+        }
+
+        .page-heading {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .eyebrow {
+            color: var(--teal);
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .page-heading h1 {
+            font-size: 27px;
+            font-weight: 800;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 9px;
+            line-height: 1.7;
+        }
+
+        .audit-status {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 12px 15px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            color: #80dcb1;
+            font-size: 9px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .audit-dot {
+            width: 7px;
+            height: 7px;
+            background: #53d99d;
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(83,217,157,0.5);
+        }
+
+        /* ERROR */
+
+        .message {
+            padding: 14px 16px;
+            border-radius: 9px;
+            margin-bottom: 20px;
+            color: #ffaaaa;
+            background: rgba(255,80,80,0.09);
+            border: 1px solid rgba(255,80,80,0.18);
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        /* INTRO PANEL */
+
+        .audit-banner {
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 25px 28px;
+            border-radius: 13px;
+            background: linear-gradient(110deg, #123443, #10505a 65%, #087b80);
+            border: 1px solid rgba(53,208,186,0.16);
+            margin-bottom: 25px;
+        }
+
+        .audit-banner h2 {
+            font-size: 17px;
+            margin-bottom: 8px;
+        }
+
+        .audit-banner p {
+            color: #c1e4e1;
+            font-size: 10px;
+            line-height: 1.7;
+        }
+
+        .audit-icon {
+            width: 57px;
+            height: 57px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            border: 1px solid rgba(255,255,255,0.18);
+            background: rgba(255,255,255,0.10);
+            border-radius: 15px;
+            font-size: 26px;
+        }
+
+        /* TABLE CARD */
+
+        .table-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .table-header {
+            padding: 24px 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table-header h2 {
+            font-size: 14px;
+        }
+
+        .table-header p {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 6px;
+        }
+
+        .record-label {
+            padding: 8px 11px;
+            color: var(--teal);
+            background: rgba(53,208,186,0.09);
+            border-radius: 7px;
+            font-size: 9px;
+            font-weight: 700;
+        }
+
+        /* ADMIN SEARCH AND FILTERS */
+
+        .filter-panel {
+            padding: 22px 25px;
+            background: #0d1b2b;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .filter-title {
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .filter-group label {
+            display: block;
+            color: #aebdcc;
+            font-size: 10px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            width: 100%;
+            height: 43px;
+            padding: 0 12px;
+            background: #081321;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 11px;
+            outline: none;
+        }
+
+        .filter-group input:focus,
+        .filter-group select:focus {
+            border-color: var(--teal);
+        }
+
+        .filter-group select option {
+            background: #101f30;
+            color: white;
+        }
+
+        .filter-actions {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-top: 17px;
+        }
+
+        .clear-btn {
+            min-height: 40px;
+            padding: 0 18px;
+            background: transparent;
+            border: 1px solid rgba(53,208,186,0.35);
+            color: var(--teal);
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .clear-btn:hover {
+            background: rgba(53,208,186,0.09);
+        }
+
+        .result-count {
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        /* TABLE */
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1100px;
+            border-collapse: collapse;
+            white-space: nowrap;
+        }
+
+        thead {
+            background: #0b1929;
+        }
+
+        th {
+            padding: 17px 15px;
+            text-align: left;
+            color: #8ea2b5;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.7px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 16px 15px;
+            color: #dbe5ee;
+            font-size: 10px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        tbody tr {
+            transition: 0.2s;
+        }
+
+        tbody tr:hover {
+            background: rgba(53,208,186,0.035);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .transaction-id {
+            color: var(--teal);
+            font-weight: 700;
+            font-size: 10px;
+        }
+
+        .customer-id {
+            color: #a9bfd3;
+            font-weight: 600;
+        }
+
+        .account-number {
+            color: #c9d7e3;
+            font-weight: 600;
+        }
+
+        .type {
+            display: inline-block;
+            padding: 7px 10px;
+            border-radius: 6px;
+            background: rgba(122,184,255,0.10);
+            color: #91c4ff;
+            font-size: 9px;
+            font-weight: 700;
+        }
+
+        .amount {
+            color: #6ce0c5;
+            font-weight: 700;
+            font-size: 10px;
+        }
+
+        .description {
+            color: var(--muted);
+            max-width: 220px;
+            white-space: normal;
+            line-height: 1.6;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 10px;
+            border-radius: 20px;
+            font-size: 9px;
+            font-weight: 700;
+            background: rgba(53,208,186,0.10);
+            color: #75dfad;
+        }
+
+        .status::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .date {
+            color: #aab9c8;
+            font-size: 9px;
+        }
+
+        .empty-state {
+            padding: 55px 20px !important;
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .empty-icon {
+            display: block;
+            font-size: 30px;
+            margin-bottom: 12px;
+        }
+
+        .no-filter-results {
+            display: none;
+        }
+
+        .table-footer {
+            padding: 17px 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 9px;
+        }
+
+        .table-footer span:last-child {
+            color: var(--teal);
+        }
+
+        footer {
+            text-align: center;
+            padding: 27px 10px 15px;
+            color: #718397;
+            font-size: 9px;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width:850px) {
+            .filter-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width:650px) {
+            header {
+                padding: 15px 18px;
+            }
+
+            .brand h2 {
+                font-size: 18px;
+            }
+
+            .audit-label {
+                display: none;
+            }
+
+            .container {
+                margin: 28px auto;
+                padding: 0 14px;
+            }
+
+            .page-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .page-heading h1 {
+                font-size: 23px;
+            }
+
+            .audit-banner {
+                padding: 21px;
+            }
+
+            .audit-banner h2 {
+                font-size: 15px;
+            }
+
+            .table-header {
+                padding: 19px;
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .table-footer {
+                padding: 15px;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-panel {
+                padding: 19px;
+            }
+
+            .filter-actions {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+
+    <div class="brand">
+        <h2>ZAH BANK</h2>
+        <p>YOUR MONEY. YOUR CONTROL.</p>
+    </div>
+
+    <div class="header-actions">
+        <span class="audit-label">ADMIN AUDIT CENTER</span>
+
+        <a href="/admin/dashboard" class="dashboard-link">
+            ← Dashboard
+        </a>
+    </div>
+
+</header>
+
+<main class="container">
+
+    <div class="breadcrumb">
+        ADMINISTRATION &nbsp; / &nbsp;
+        <span>TRANSACTION MONITORING</span>
+    </div>
+
+    <section class="page-heading">
+
+        <div>
+            <div class="eyebrow">FINANCIAL OPERATIONS</div>
+
+            <h1>Transaction Audit Center</h1>
+
+            <p>
+                Monitor and review the financial transaction records
+                maintained by ZAH Bank.
+            </p>
+        </div>
+
+        <div class="audit-status">
+            <span class="audit-dot"></span>
+            TRANSACTION RECORDS
+        </div>
+
+    </section>
+
+    <!-- ERROR MESSAGE -->
+
+    <div th:if="${error}"
+         class="message"
+         th:text="${error}">
+    </div>
+
+    <!-- INTRODUCTION -->
+
+    <section class="audit-banner">
+
+        <div>
+            <h2>Financial Activity Overview</h2>
+
+            <p>
+                Review transaction references, account details,
+                transaction types, recorded amounts and processing status.
+            </p>
+        </div>
+
+        <div class="audit-icon">⇄</div>
+
+    </section>
+
+    <!-- TRANSACTION TABLE -->
+
+    <section class="table-card">
+
+        <div class="table-header">
+
+            <div>
+                <h2>All Bank Transactions</h2>
+                <p>Complete transaction history available in the system.</p>
+            </div>
+
+            <span class="record-label">
+                TRANSACTION HISTORY
+            </span>
+
+        </div>
+
+        <!-- SEARCH AND FILTER PANEL -->
+
+        <div class="filter-panel">
+
+            <div class="filter-title">
+                🔎 Search & Filter Bank Transactions
+            </div>
+
+            <div class="filter-grid">
+
+                <div class="filter-group">
+                    <label for="adminSearchId">Transaction ID</label>
+                    <input type="text" id="adminSearchId"
+                           placeholder="Search transaction ID">
+                </div>
+
+                <div class="filter-group">
+                    <label for="adminSearchCustomer">Customer ID</label>
+                    <input type="text" id="adminSearchCustomer"
+                           placeholder="Search customer ID">
+                </div>
+
+                <div class="filter-group">
+                    <label for="adminSearchAccount">Account Number</label>
+                    <input type="text" id="adminSearchAccount"
+                           placeholder="Search account number">
+                </div>
+
+                <div class="filter-group">
+                    <label for="adminFilterType">Transaction Type</label>
+                    <select id="adminFilterType">
+                        <option value="">All Transactions</option>
+                        <option value="DEPOSIT">Deposit</option>
+                        <option value="WITHDRAWAL">Withdrawal</option>
+                        <option value="TRANSFER_SENT">Transfer Sent</option>
+                        <option value="TRANSFER_RECEIVED">Transfer Received</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="adminMinAmount">Minimum Amount</label>
+                    <input type="number" id="adminMinAmount"
+                           min="0" step="0.01" placeholder="Minimum PKR">
+                </div>
+
+                <div class="filter-group">
+                    <label for="adminMaxAmount">Maximum Amount</label>
+                    <input type="number" id="adminMaxAmount"
+                           min="0" step="0.01" placeholder="Maximum PKR">
+                </div>
+
+                <div class="filter-group">
+                    <label for="adminFromDate">From Date</label>
+                    <input type="date" id="adminFromDate">
+                </div>
+
+                <div class="filter-group">
+                    <label for="adminToDate">To Date</label>
+                    <input type="date" id="adminToDate">
+                </div>
+
+            </div>
+
+            <div class="filter-actions">
+
+                <button type="button"
+                        class="clear-btn"
+                        id="adminClearFilters">
+                    ✕ Clear Filters
+                </button>
+
+                <span class="result-count" id="adminResultCount">
+                    Loading records...
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                <tr>
+                    <th>TRANSACTION ID</th>
+                    <th>CUSTOMER ID</th>
+                    <th>ACCOUNT NUMBER</th>
+                    <th>TRANSACTION TYPE</th>
+                    <th>AMOUNT</th>
+                    <th>DESCRIPTION</th>
+                    <th>STATUS</th>
+                    <th>DATE & TIME</th>
+                </tr>
+                </thead>
+
+                <tbody id="adminTransactionBody">
+
+                <tr th:each="transaction : ${transactions}"
+                    class="admin-transaction-row"
+                    th:attr="data-id=${transaction.transactionId},
+                             data-customer=${transaction.customerId},
+                             data-account=${transaction.accountNumber},
+                             data-type=${transaction.transactionType},
+                             data-amount=${transaction.amount},
+                             data-date=${transaction.transactionDate}">
+
+                    <td>
+                        <span class="transaction-id"
+                              th:text="${transaction.transactionId}">
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="customer-id"
+                              th:text="${transaction.customerId}">
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="account-number"
+                              th:text="${transaction.accountNumber}">
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="type"
+                              th:text="${transaction.transactionType}">
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="amount"
+                              th:text="${'PKR ' + transaction.amount}">
+                        </span>
+                    </td>
+
+                    <td>
+                        <div class="description"
+                             th:text="${transaction.description}">
+                        </div>
+                    </td>
+
+                    <td>
+                        <span class="status"
+                              th:text="${transaction.status}">
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="date"
+                              th:text="${transaction.transactionDate}">
+                        </span>
+                    </td>
+
+                </tr>
+
+                <tr th:if="${transactions != null and #lists.isEmpty(transactions)}">
+
+                    <td colspan="8" class="empty-state">
+                        <span class="empty-icon">⇄</span>
+                        No transactions found.
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+                <tbody>
+                <tr id="noFilterResults" class="no-filter-results">
+                    <td colspan="8" class="empty-state">
+                        <span class="empty-icon">⌕</span>
+                        No transactions match your search filters.
+                    </td>
+                </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="table-footer">
+
+            <span>Financial transaction records</span>
+
+            <span>ZAH BANK MANAGEMENT SYSTEM</span>
+
+        </div>
+
+    </section>
+
+    <footer>
+        © 2026 ZAH Bank. All Rights Reserved.
+        <br><br>
+        Your Money. Your Control. Your Digital Bank.
+    </footer>
+
+</main>
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const fields = {
+            id: document.getElementById("adminSearchId"),
+            customer: document.getElementById("adminSearchCustomer"),
+            account: document.getElementById("adminSearchAccount"),
+            type: document.getElementById("adminFilterType"),
+            min: document.getElementById("adminMinAmount"),
+            max: document.getElementById("adminMaxAmount"),
+            from: document.getElementById("adminFromDate"),
+            to: document.getElementById("adminToDate")
+        };
+
+        const rows = Array.from(
+            document.querySelectorAll(".admin-transaction-row")
+        );
+
+        const count = document.getElementById("adminResultCount");
+        const clear = document.getElementById("adminClearFilters");
+        const noResults = document.getElementById("noFilterResults");
+
+        function getDate(value) {
+
+            if (!value) return "";
+
+            const date = new Date(value);
+
+            if (!isNaN(date.getTime())) {
+
+                return date.getFullYear() + "-" +
+                    String(date.getMonth() + 1).padStart(2, "0") + "-" +
+                    String(date.getDate()).padStart(2, "0");
+            }
+
+            return value.substring(0, 10);
+        }
+
+        function applyFilters() {
+
+            const id = fields.id.value.trim().toLowerCase();
+            const customer = fields.customer.value.trim().toLowerCase();
+            const account = fields.account.value.trim().toLowerCase();
+            const type = fields.type.value.toUpperCase();
+
+            const min = fields.min.value === ""
+                ? null : Number(fields.min.value);
+
+            const max = fields.max.value === ""
+                ? null : Number(fields.max.value);
+
+            const from = fields.from.value;
+            const to = fields.to.value;
+
+            let visible = 0;
+
+            rows.forEach(function (row) {
+
+                const rowId = (row.dataset.id || "").toLowerCase();
+                const rowCustomer = (row.dataset.customer || "").toLowerCase();
+                const rowAccount = (row.dataset.account || "").toLowerCase();
+                const rowType = (row.dataset.type || "").toUpperCase();
+
+                const rowAmount = Number(row.dataset.amount);
+                const rowDate = getDate(row.dataset.date || "");
+
+                const matches =
+                    (!id || rowId.includes(id)) &&
+                    (!customer || rowCustomer.includes(customer)) &&
+                    (!account || rowAccount.includes(account)) &&
+                    (!type || rowType === type) &&
+                    (min === null || rowAmount >= min) &&
+                    (max === null || rowAmount <= max) &&
+                    (!from || rowDate >= from) &&
+                    (!to || rowDate <= to);
+
+                row.style.display = matches ? "" : "none";
+
+                if (matches) {
+                    visible++;
+                }
+            });
+
+            count.textContent =
+                "Showing " + visible + " of " + rows.length + " records";
+
+            noResults.style.display =
+                (rows.length > 0 && visible === 0) ? "table-row" : "none";
+        }
+
+        Object.values(fields).forEach(function (field) {
+
+            field.addEventListener("input", applyFilters);
+            field.addEventListener("change", applyFilters);
+
+        });
+
+        clear.addEventListener("click", function () {
+
+            Object.values(fields).forEach(function (field) {
+                field.value = "";
+            });
+
+            applyFilters();
+
+        });
+
+        applyFilters();
+
+    });
+
+</script>
+
+</body>
+</html>

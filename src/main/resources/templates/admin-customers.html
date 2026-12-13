@@ -1,0 +1,688 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Customer Management | ZAH Bank</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="icon" type="image/png" href="/images/icon-192.png">
+    <link rel="apple-touch-icon" href="/images/icon-192.png">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #081321;
+            --surface: #101f30;
+            --surface-light: #162a3d;
+            --teal: #35d0ba;
+            --text: #f4f8fb;
+            --muted: #9aabba;
+            --border: rgba(255,255,255,0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* HEADER */
+
+        header {
+            min-height: 78px;
+            padding: 0 6%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #0b1929;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand h2 {
+            color: var(--teal);
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .brand p {
+            color: var(--muted);
+            font-size: 9px;
+            letter-spacing: 1.5px;
+            margin-top: 5px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .admin-tag {
+            padding: 8px 12px;
+            background: rgba(53,208,186,0.09);
+            border: 1px solid rgba(53,208,186,0.15);
+            color: var(--teal);
+            border-radius: 7px;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .dashboard-btn {
+            padding: 10px 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 10px;
+            font-weight: 600;
+            transition: 0.25s;
+        }
+
+        .dashboard-btn:hover {
+            border-color: var(--teal);
+            color: var(--teal);
+        }
+
+        /* MAIN */
+
+        .container {
+            max-width: 1500px;
+            margin: 42px auto;
+            padding: 0 28px;
+        }
+
+        .breadcrumb {
+            color: var(--muted);
+            font-size: 10px;
+            margin-bottom: 13px;
+        }
+
+        .breadcrumb span {
+            color: var(--teal);
+        }
+
+        .page-heading {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 27px;
+        }
+
+        .eyebrow {
+            color: var(--teal);
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .page-heading h1 {
+            font-size: 27px;
+            font-weight: 800;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 9px;
+            line-height: 1.7;
+        }
+
+        .page-indicator {
+            padding: 11px 15px;
+            border-radius: 9px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 10px;
+            white-space: nowrap;
+        }
+
+        .page-indicator strong {
+            color: var(--teal);
+        }
+
+        /* MESSAGE */
+
+        .message {
+            padding: 14px 16px;
+            border-radius: 9px;
+            margin-bottom: 18px;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .error {
+            color: #ffaaaa;
+            background: rgba(255,80,80,0.09);
+            border: 1px solid rgba(255,80,80,0.18);
+        }
+
+        .success {
+            color: #75dfad;
+            background: rgba(53,208,186,0.09);
+            border: 1px solid rgba(53,208,186,0.18);
+        }
+
+        /* TABLE PANEL */
+
+        .table-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .table-header {
+            padding: 23px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table-header h2 {
+            font-size: 14px;
+        }
+
+        .table-header p {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 6px;
+        }
+
+        .records-label {
+            color: var(--teal);
+            background: rgba(53,208,186,0.09);
+            padding: 8px 12px;
+            border-radius: 7px;
+            font-size: 9px;
+            font-weight: 700;
+        }
+
+        /* TABLE */
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1150px;
+            border-collapse: collapse;
+            white-space: nowrap;
+        }
+
+        thead {
+            background: #0b1929;
+        }
+
+        th {
+            padding: 17px 15px;
+            color: #8ea2b5;
+            font-size: 9px;
+            font-weight: 700;
+            text-align: left;
+            letter-spacing: 0.7px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 16px 15px;
+            color: #dbe5ee;
+            font-size: 10px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        tbody tr {
+            transition: 0.2s;
+        }
+
+        tbody tr:hover {
+            background: rgba(53,208,186,0.035);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* CUSTOMER ID */
+
+        .customer-id {
+            color: var(--teal);
+            font-weight: 700;
+            font-size: 10px;
+        }
+
+        /* CUSTOMER NAME */
+
+        .customer-name {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .customer-avatar {
+            width: 33px;
+            height: 33px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 9px;
+            background: var(--surface-light);
+            border: 1px solid var(--border);
+            color: var(--teal);
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .customer-name strong {
+            color: var(--text);
+            font-size: 10px;
+        }
+
+        .customer-name small {
+            display: block;
+            color: var(--muted);
+            font-size: 9px;
+            margin-top: 4px;
+        }
+
+        /* ROLE */
+
+        .role {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 6px;
+            background: rgba(122,184,255,0.10);
+            color: #91c4ff;
+            font-size: 9px;
+            font-weight: 700;
+        }
+
+        /* BALANCE */
+
+        .balance {
+            color: #6ce0c5;
+            font-weight: 700;
+        }
+
+        /* STATUS */
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 10px;
+            border-radius: 20px;
+            font-size: 9px;
+            font-weight: 700;
+        }
+
+        .status::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .active {
+            color: #75dfad;
+            background: rgba(53,208,186,0.10);
+        }
+
+        .inactive {
+            color: #ff9999;
+            background: rgba(255,80,80,0.10);
+        }
+
+        /* ACTIONS */
+
+        .action-btn {
+            border: none;
+            padding: 9px 12px;
+            border-radius: 7px;
+            color: white;
+            cursor: pointer;
+            font-size: 9px;
+            font-weight: 700;
+            transition: 0.25s;
+        }
+
+        .deactivate-btn {
+            background: rgba(255,90,90,0.14);
+            color: #ff9999;
+            border: 1px solid rgba(255,90,90,0.20);
+        }
+
+        .deactivate-btn:hover {
+            background: #b93645;
+            color: white;
+        }
+
+        .activate-btn {
+            background: rgba(53,208,186,0.12);
+            color: var(--teal);
+            border: 1px solid rgba(53,208,186,0.20);
+        }
+
+        .activate-btn:hover {
+            background: #148f81;
+            color: white;
+        }
+
+        /* EMPTY STATE */
+
+        .empty-state {
+            padding: 55px 20px !important;
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .empty-icon {
+            display: block;
+            font-size: 30px;
+            margin-bottom: 12px;
+        }
+
+        /* FOOTER */
+
+        .table-footer {
+            padding: 17px 25px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 9px;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .table-footer span:last-child {
+            color: var(--teal);
+        }
+
+        footer {
+            text-align: center;
+            color: #718397;
+            font-size: 9px;
+            padding: 25px 10px 15px;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 650px) {
+            header {
+                padding: 15px 18px;
+            }
+
+            .brand h2 {
+                font-size: 18px;
+            }
+
+            .admin-tag {
+                display: none;
+            }
+
+            .container {
+                margin: 28px auto;
+                padding: 0 14px;
+            }
+
+            .page-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .page-heading h1 {
+                font-size: 23px;
+            }
+
+            .table-header {
+                padding: 19px;
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .table-footer {
+                padding: 15px;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+
+    <div class="brand">
+        <h2>ZAH BANK</h2>
+        <p>YOUR MONEY. YOUR CONTROL.</p>
+    </div>
+
+    <div class="header-right">
+
+        <span class="admin-tag">ADMINISTRATOR</span>
+
+        <a href="/admin/dashboard" class="dashboard-btn">
+            ← Dashboard
+        </a>
+
+    </div>
+
+</header>
+
+<main class="container">
+
+    <div class="breadcrumb">
+        ADMINISTRATION &nbsp; / &nbsp;
+        <span>CUSTOMER MANAGEMENT</span>
+    </div>
+
+    <section class="page-heading">
+
+        <div>
+            <div class="eyebrow">CUSTOMER RELATIONSHIP MANAGEMENT</div>
+
+            <h1>Customer Management</h1>
+
+            <p>
+                Manage customer records, monitor account balances
+                and control account access.
+            </p>
+        </div>
+
+        <div class="page-indicator">
+            <strong>●</strong> &nbsp; Account Administration
+        </div>
+
+    </section>
+
+    <!-- NOTIFICATIONS -->
+
+    <div th:if="${error}"
+         class="message error"
+         th:text="${error}">
+    </div>
+
+    <div th:if="${success}"
+         class="message success"
+         th:text="${success}">
+    </div>
+
+    <!-- CUSTOMER TABLE -->
+
+    <section class="table-card">
+
+        <div class="table-header">
+
+            <div>
+                <h2>Registered Customer Directory</h2>
+                <p>Customer records and account management actions.</p>
+            </div>
+
+            <span class="records-label">
+                CUSTOMER RECORDS
+            </span>
+
+        </div>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                <tr>
+                    <th>CUSTOMER ID</th>
+                    <th>CUSTOMER DETAILS</th>
+                    <th>EMAIL ADDRESS</th>
+                    <th>PHONE</th>
+                    <th>ACCOUNT NUMBER</th>
+                    <th>ROLE</th>
+                    <th>ACCOUNT BALANCE</th>
+                    <th>STATUS</th>
+                    <th>ACTION</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="customer : ${customers}">
+
+                    <td>
+                        <span class="customer-id"
+                              th:text="${customer.customerId}">
+                        </span>
+                    </td>
+
+                    <td>
+
+                        <div class="customer-name">
+
+                            <div class="customer-avatar"
+                                 th:text="${#strings.substring(customer.fullName, 0, 1)}">
+                                C
+                            </div>
+
+                            <div>
+                                <strong th:text="${customer.fullName}"></strong>
+                                <small>Bank Customer</small>
+                            </div>
+
+                        </div>
+
+                    </td>
+
+                    <td th:text="${customer.email}"></td>
+
+                    <td th:text="${customer.phone}"></td>
+
+                    <td th:text="${customer.accountNumber}"></td>
+
+                    <td>
+                        <span class="role"
+                              th:text="${customer.role}">
+                        </span>
+                    </td>
+
+                    <td class="balance"
+                        th:text="${'PKR ' + customer.balance}">
+                    </td>
+
+                    <td>
+
+                        <span class="status"
+                              th:classappend="${customer.status == 'INACTIVE'} ? ' inactive' : ' active'"
+                              th:text="${customer.status}">
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        <form th:action="@{/admin/customer/status}"
+                              method="post">
+
+                            <input type="hidden"
+                                   name="customerId"
+                                   th:value="${customer.customerId}">
+
+                            <input type="hidden"
+                                   name="status"
+                                   th:value="${customer.status == 'ACTIVE'} ? 'INACTIVE' : 'ACTIVE'">
+
+                            <button type="submit"
+                                    class="action-btn"
+                                    th:classappend="${customer.status == 'ACTIVE'} ? ' deactivate-btn' : ' activate-btn'"
+                                    th:text="${customer.status == 'ACTIVE'} ? 'Deactivate' : 'Activate'"
+                                    onclick="return confirm('Are you sure you want to change this account status?');">
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+                <tr th:if="${customers != null and #lists.isEmpty(customers)}">
+
+                    <td colspan="9" class="empty-state">
+
+                        <span class="empty-icon">♙</span>
+
+                        No customer records found.
+
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="table-footer">
+
+            <span>Customer account administration</span>
+
+            <span>ZAH BANK MANAGEMENT SYSTEM</span>
+
+        </div>
+
+    </section>
+
+    <footer>
+        © 2026 ZAH Bank. All Rights Reserved.
+        <br><br>
+        Your Money. Your Control. Your Digital Bank.
+    </footer>
+
+</main>
+
+</body>
+</html>

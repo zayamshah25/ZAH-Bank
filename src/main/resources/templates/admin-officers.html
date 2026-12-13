@@ -1,0 +1,908 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Officer Management | ZAH Bank</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="icon" type="image/png" href="/images/icon-192.png">
+    <link rel="apple-touch-icon" href="/images/icon-192.png">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #081321;
+            --sidebar: #0b1929;
+            --surface: #101f30;
+            --surface-light: #162a3d;
+            --teal: #35d0ba;
+            --text: #f4f8fb;
+            --muted: #9aabba;
+            --border: rgba(255,255,255,0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 245px;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            padding: 27px 18px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            padding: 0 12px 30px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand h2 {
+            color: var(--teal);
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .brand p {
+            color: var(--muted);
+            font-size: 9px;
+            letter-spacing: 1.5px;
+            margin-top: 6px;
+        }
+
+        .admin-label {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 6px 10px;
+            border-radius: 5px;
+            background: rgba(53,208,186,0.10);
+            color: var(--teal);
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .nav-heading {
+            color: #64798d;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 28px 12px 13px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 12px;
+            margin-bottom: 6px;
+            border-radius: 9px;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 600;
+            transition: 0.25s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: rgba(53,208,186,0.10);
+            color: var(--teal);
+        }
+
+        .nav-icon {
+            width: 20px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255,90,90,0.09);
+            border: 1px solid rgba(255,90,90,0.16);
+            color: #ff9292;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* MAIN */
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 30px 38px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 32px;
+        }
+
+        .breadcrumb {
+            color: var(--muted);
+            font-size: 10px;
+            margin-bottom: 8px;
+        }
+
+        .breadcrumb span {
+            color: var(--teal);
+        }
+
+        .topbar h1 {
+            font-size: 23px;
+            font-weight: 800;
+        }
+
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 9px 13px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .avatar {
+            width: 37px;
+            height: 37px;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #35d0ba, #087e83);
+            color: #061b27;
+            font-weight: 800;
+        }
+
+        .admin-profile strong {
+            display: block;
+            font-size: 11px;
+        }
+
+        .admin-profile small {
+            color: var(--muted);
+            font-size: 9px;
+            display: block;
+            margin-top: 4px;
+        }
+
+        /* INTRO */
+
+        .intro {
+            padding: 27px 30px;
+            margin-bottom: 25px;
+            border-radius: 14px;
+            background: linear-gradient(115deg, #123443, #10505a 65%, #087b80);
+            border: 1px solid rgba(53,208,186,0.15);
+        }
+
+        .intro-label {
+            color: #a8e9df;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 11px;
+        }
+
+        .intro h2 {
+            font-size: 22px;
+            margin-bottom: 9px;
+        }
+
+        .intro p {
+            color: #c1e4e1;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        /* ALERTS */
+
+        .alert {
+            padding: 14px 17px;
+            margin-bottom: 20px;
+            border-radius: 9px;
+            font-size: 11px;
+        }
+
+        .success {
+            color: #8ce7bd;
+            background: rgba(83,217,157,0.10);
+            border: 1px solid rgba(83,217,157,0.20);
+        }
+
+        .error {
+            color: #ffaaaa;
+            background: rgba(255,80,80,0.10);
+            border: 1px solid rgba(255,80,80,0.20);
+        }
+
+        /* CONTENT GRID */
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 0.85fr 1.5fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 25px;
+            min-width: 0;
+        }
+
+        .panel h2 {
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        .panel-description {
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.7;
+            margin-bottom: 23px;
+        }
+
+        /* FORM */
+
+        .form-group {
+            margin-bottom: 17px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #c8d5df;
+            font-size: 10px;
+            font-weight: 600;
+            margin-bottom: 9px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 13px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #0b1929;
+            color: var(--text);
+            outline: none;
+            font-size: 11px;
+            transition: 0.25s;
+        }
+
+        .form-group input:focus {
+            border-color: var(--teal);
+            box-shadow: 0 0 0 3px rgba(53,208,186,0.08);
+        }
+
+        .form-group input::placeholder {
+            color: #63788b;
+        }
+
+        .form-note {
+            color: #71879a;
+            font-size: 9px;
+            margin-top: 8px;
+            line-height: 1.6;
+        }
+
+        .create-btn {
+            width: 100%;
+            padding: 14px;
+            margin-top: 5px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #35d0ba, #159b9b);
+            color: #06232c;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        .create-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(53,208,186,0.18);
+        }
+
+        .role-note {
+            padding: 13px;
+            margin-top: 17px;
+            border-radius: 8px;
+            background: rgba(53,208,186,0.07);
+            border: 1px solid rgba(53,208,186,0.13);
+            color: #a8dcd5;
+            font-size: 9px;
+            line-height: 1.7;
+        }
+
+        /* OFFICER TABLE */
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 580px;
+        }
+
+        th {
+            padding: 13px 12px;
+            text-align: left;
+            color: #8196a9;
+            font-size: 9px;
+            letter-spacing: 0.7px;
+            font-weight: 700;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 15px 12px;
+            font-size: 10px;
+            color: #dce6ed;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        tbody tr:hover {
+            background: rgba(255,255,255,0.02);
+        }
+
+        .officer-name {
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .officer-email {
+            color: var(--muted);
+            margin-top: 5px;
+            font-size: 9px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 9px;
+            border-radius: 5px;
+            font-size: 8px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .status-active {
+            background: rgba(83,217,157,0.10);
+            color: #75dfad;
+        }
+
+        .status-inactive {
+            background: rgba(255,90,90,0.10);
+            color: #ff9292;
+        }
+
+        .action-form {
+            display: inline-block;
+        }
+
+        .action-btn {
+            padding: 8px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            font-size: 9px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .deactivate-btn {
+            color: #ffaaaa;
+            background: rgba(255,90,90,0.08);
+        }
+
+        .activate-btn {
+            color: #75dfad;
+            background: rgba(83,217,157,0.08);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 15px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .empty-icon {
+            font-size: 28px;
+            margin-bottom: 13px;
+            color: var(--teal);
+        }
+
+        footer {
+            border-top: 1px solid var(--border);
+            margin-top: 35px;
+            padding: 22px 0 10px;
+            color: #718397;
+            font-size: 9px;
+            text-align: center;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 1100px) {
+            .sidebar {
+                width: 215px;
+            }
+
+            .main {
+                padding: 27px 24px;
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 750px) {
+            .dashboard {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 16px;
+            }
+
+            .brand {
+                padding: 0 5px 15px;
+            }
+
+            .nav-heading {
+                padding: 17px 5px 10px;
+            }
+
+            .sidebar nav {
+                display: flex;
+                gap: 7px;
+                overflow-x: auto;
+                padding-bottom: 5px;
+            }
+
+            .nav-link {
+                flex-shrink: 0;
+                margin: 0;
+                padding: 11px;
+            }
+
+            .sidebar-bottom {
+                margin-top: 12px;
+                padding-top: 12px;
+            }
+
+            .logout-btn {
+                width: auto;
+                padding: 10px 18px;
+            }
+
+            .main {
+                padding: 24px 18px;
+            }
+        }
+
+        @media(max-width: 480px) {
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .topbar h1 {
+                font-size: 20px;
+            }
+
+            .intro {
+                padding: 22px 20px;
+            }
+
+            .intro h2 {
+                font-size: 19px;
+            }
+
+            .panel {
+                padding: 19px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <h2>ZAH BANK</h2>
+            <p>YOUR MONEY. YOUR CONTROL.</p>
+            <span class="admin-label">ADMINISTRATOR</span>
+        </div>
+
+        <div class="nav-heading">MAIN MENU</div>
+
+        <nav>
+
+            <a href="/admin/dashboard" class="nav-link">
+                <span class="nav-icon">▦</span>
+                Dashboard
+            </a>
+
+            <a href="/admin/customers" class="nav-link">
+                <span class="nav-icon">♙</span>
+                Manage Customers
+            </a>
+
+            <a href="/admin/transactions" class="nav-link">
+                <span class="nav-icon">⇄</span>
+                All Transactions
+            </a>
+
+            <a href="/admin/officers" class="nav-link active">
+                <span class="nav-icon">♙</span>
+                Manage Officers
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="logout-btn">
+                    ↪ &nbsp; Logout from Account
+                </button>
+            </form>
+
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main">
+
+        <div class="topbar">
+
+            <div>
+                <div class="breadcrumb">
+                    ZAH BANK &nbsp; / &nbsp;
+                    <span>OFFICER MANAGEMENT</span>
+                </div>
+
+                <h1>Officer Management</h1>
+            </div>
+
+            <div class="admin-profile">
+                <div class="avatar">A</div>
+
+                <div>
+                    <strong>Administrator</strong>
+                    <small>Bank Management</small>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- INTRO -->
+
+        <section class="intro">
+
+            <div class="intro-label">STAFF ADMINISTRATION</div>
+
+            <h2>Bank Officer Management</h2>
+
+            <p>
+                Create bank officer accounts, review staff records
+                and control officer account access securely.
+            </p>
+
+        </section>
+
+        <!-- ALERTS -->
+
+        <div th:if="${success}"
+             class="alert success"
+             th:text="${success}">
+        </div>
+
+        <div th:if="${error}"
+             class="alert error"
+             th:text="${error}">
+        </div>
+
+        <!-- CONTENT -->
+
+        <section class="content-grid">
+
+            <!-- CREATE OFFICER FORM -->
+
+            <div class="panel">
+
+                <h2>Create New Officer</h2>
+
+                <p class="panel-description">
+                    Enter the details below to register a new
+                    ZAH Bank officer.
+                </p>
+
+                <form th:action="@{/admin/officer/create}"
+                      method="post">
+
+                    <input type="hidden"
+                           th:name="${_csrf.parameterName}"
+                           th:value="${_csrf.token}">
+
+                    <div class="form-group">
+
+                        <label for="fullName">Full Name</label>
+
+                        <input type="text"
+                               id="fullName"
+                               name="fullName"
+                               placeholder="Enter officer full name"
+                               maxlength="100"
+                               autocomplete="name"
+                               required>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="email">Email Address</label>
+
+                        <input type="email"
+                               id="email"
+                               name="email"
+                               placeholder="officer@example.com"
+                               maxlength="150"
+                               autocomplete="email"
+                               required>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="phone">Phone Number</label>
+
+                        <input type="tel"
+                               id="phone"
+                               name="phone"
+                               placeholder="Enter phone number"
+                               maxlength="25"
+                               autocomplete="tel">
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="password">Initial Password</label>
+
+                        <input type="password"
+                               id="password"
+                               name="password"
+                               placeholder="Minimum 8 characters"
+                               minlength="8"
+                               autocomplete="new-password"
+                               required>
+
+                        <p class="form-note">
+                            Password must contain at least 8 characters.
+                        </p>
+
+                    </div>
+
+                    <button type="submit" class="create-btn">
+                        + &nbsp; Create Officer Account
+                    </button>
+
+                </form>
+
+                <div class="role-note">
+                    <strong>SECURITY NOTICE</strong><br>
+                    Officer role is assigned automatically by the
+                    system. Public users cannot select or assign
+                    administrative roles.
+                </div>
+
+            </div>
+
+            <!-- OFFICER DIRECTORY -->
+
+            <div class="panel">
+
+                <h2>Registered Bank Officers</h2>
+
+                <p class="panel-description">
+                    View all registered officers and manage their
+                    account access.
+                </p>
+
+                <div class="table-wrapper"
+                     th:if="${officers != null and !officers.isEmpty()}">
+
+                    <table>
+
+                        <thead>
+                        <tr>
+                            <th>OFFICER DETAILS</th>
+                            <th>PHONE</th>
+                            <th>STATUS</th>
+                            <th>ACTION</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+
+                        <tr th:each="officer : ${officers}">
+
+                            <td>
+                                <div class="officer-name"
+                                     th:text="${officer.fullName}">
+                                    Officer Name
+                                </div>
+
+                                <div class="officer-email"
+                                     th:text="${officer.email}">
+                                    officer@email.com
+                                </div>
+                            </td>
+
+                            <td th:text="${officer.phone != null and !#strings.isEmpty(officer.phone) ? officer.phone : 'N/A'}">
+                                N/A
+                            </td>
+
+                            <td>
+
+                                    <span th:if="${officer.status == 'ACTIVE'}"
+                                          class="status status-active">
+                                        ACTIVE
+                                    </span>
+
+                                <span th:unless="${officer.status == 'ACTIVE'}"
+                                      class="status status-inactive">
+                                        INACTIVE
+                                    </span>
+
+                            </td>
+
+                            <td>
+
+                                <form th:if="${officer.status == 'ACTIVE'}"
+                                      th:action="@{/admin/officer/status}"
+                                      method="post"
+                                      class="action-form">
+
+                                    <input type="hidden"
+                                           th:name="${_csrf.parameterName}"
+                                           th:value="${_csrf.token}">
+
+                                    <input type="hidden"
+                                           name="officerId"
+                                           th:value="${officer.customerId}">
+
+                                    <input type="hidden"
+                                           name="status"
+                                           value="INACTIVE">
+
+                                    <button type="submit"
+                                            class="action-btn deactivate-btn">
+                                        Deactivate
+                                    </button>
+
+                                </form>
+
+                                <form th:unless="${officer.status == 'ACTIVE'}"
+                                      th:action="@{/admin/officer/status}"
+                                      method="post"
+                                      class="action-form">
+
+                                    <input type="hidden"
+                                           th:name="${_csrf.parameterName}"
+                                           th:value="${_csrf.token}">
+
+                                    <input type="hidden"
+                                           name="officerId"
+                                           th:value="${officer.customerId}">
+
+                                    <input type="hidden"
+                                           name="status"
+                                           value="ACTIVE">
+
+                                    <button type="submit"
+                                            class="action-btn activate-btn">
+                                        Activate
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="empty-state"
+                     th:if="${officers == null or officers.isEmpty()}">
+
+                    <div class="empty-icon">♙</div>
+
+                    <strong>No Officers Registered</strong>
+
+                    <p style="margin-top:8px;">
+                        Create your first bank officer using the form.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <footer>
+            © 2026 ZAH Bank. All Rights Reserved.
+            <br><br>
+            Your Money. Your Control. Your Digital Bank.
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

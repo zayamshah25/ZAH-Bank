@@ -1,0 +1,410 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Transfer Receipt | ZAH Bank</title>
+
+    <link rel="icon" type="image/png" href="/images/icon-192.png">
+    <link rel="apple-touch-icon" href="/images/icon-192.png">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #081321;
+            color: #f4f8fb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 15px;
+        }
+
+        .receipt-container {
+            width: 100%;
+            max-width: 650px;
+        }
+
+        .receipt {
+            background: #101f30;
+            border: 1px solid rgba(255,255,255,0.09);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 25px 70px rgba(0,0,0,0.3);
+        }
+
+        .receipt-header {
+            text-align: center;
+            padding: 35px 25px;
+            background: linear-gradient(135deg, #132d40, #101f30);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .brand {
+            color: #35d0ba;
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: 3px;
+        }
+
+        .brand-subtitle {
+            color: #9aabba;
+            font-size: 11px;
+            letter-spacing: 3px;
+            margin-top: 6px;
+        }
+
+        .success-icon {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            background: rgba(53,208,186,0.12);
+            border: 1px solid rgba(53,208,186,0.35);
+            color: #35d0ba;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin: 28px auto 15px;
+        }
+
+        .receipt-header h1 {
+            font-size: 23px;
+            margin-bottom: 9px;
+        }
+
+        .receipt-header p {
+            color: #9aabba;
+            font-size: 13px;
+        }
+
+        .receipt-body {
+            padding: 30px;
+        }
+
+        .amount-section {
+            text-align: center;
+            padding: 10px 0 30px;
+            border-bottom: 1px dashed rgba(255,255,255,0.16);
+        }
+
+        .amount-label {
+            color: #9aabba;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        .amount {
+            font-size: 38px;
+            font-weight: 800;
+            color: #35d0ba;
+            margin-top: 12px;
+        }
+
+        .currency {
+            font-size: 18px;
+        }
+
+        .details-title {
+            color: #35d0ba;
+            font-size: 12px;
+            letter-spacing: 1.5px;
+            margin: 27px 0 18px;
+            font-weight: bold;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .detail-label {
+            color: #9aabba;
+            font-size: 13px;
+        }
+
+        .detail-value {
+            color: #f4f8fb;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: right;
+            max-width: 65%;
+            overflow-wrap: anywhere;
+        }
+
+        .status {
+            color: #35d0ba;
+            background: rgba(53,208,186,0.12);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+        }
+
+        .receipt-footer {
+            text-align: center;
+            padding: 22px 25px;
+            background: rgba(0,0,0,0.12);
+            border-top: 1px solid rgba(255,255,255,0.07);
+        }
+
+        .receipt-footer p {
+            color: #9aabba;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border-radius: 10px;
+            text-decoration: none;
+            text-align: center;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: #35d0ba;
+            color: #081321;
+        }
+
+        .btn-primary:hover {
+            background: #24bba6;
+        }
+
+        .btn-secondary {
+            background: #162a3d;
+            color: #f4f8fb;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .btn-secondary:hover {
+            background: #20384d;
+        }
+
+        @media(max-width: 480px) {
+            .receipt-body {
+                padding: 22px 18px;
+            }
+
+            .amount {
+                font-size: 31px;
+            }
+
+            .receipt-header h1 {
+                font-size: 20px;
+            }
+
+            .detail-row {
+                gap: 8px;
+            }
+
+            .detail-value {
+                font-size: 12px;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+        }
+
+        @media print {
+            @page {
+                size: A4;
+                margin: 15mm;
+            }
+
+            body {
+                background: white;
+                color: black;
+                padding: 0;
+                display: block;
+            }
+
+            .receipt-container {
+                max-width: 100%;
+            }
+
+            .receipt {
+                background: white;
+                color: black;
+                border: 1px solid #ddd;
+                box-shadow: none;
+            }
+
+            .receipt-header,
+            .receipt-footer {
+                background: white;
+            }
+
+            .receipt-header h1,
+            .detail-value {
+                color: #111;
+            }
+
+            .brand,
+            .amount,
+            .details-title {
+                color: #087f70;
+            }
+
+            .detail-label,
+            .receipt-header p,
+            .receipt-footer p,
+            .amount-label {
+                color: #555;
+            }
+
+            .success-icon {
+                color: #087f70;
+                background: #e9f8f5;
+            }
+
+            .status {
+                color: #087f70;
+                background: #e9f8f5;
+            }
+
+            .buttons {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="receipt-container">
+
+    <div class="receipt">
+
+        <div class="receipt-header">
+
+            <div class="brand">ZAH BANK</div>
+            <div class="brand-subtitle">DIGITAL BANKING</div>
+
+            <div class="success-icon">✓</div>
+
+            <h1>Transfer Successful</h1>
+
+            <p>Your transaction has been completed successfully.</p>
+
+        </div>
+
+        <div class="receipt-body">
+
+            <div class="amount-section">
+
+                <div class="amount-label">TOTAL TRANSFERRED</div>
+
+                <div class="amount">
+                    <span class="currency">PKR</span>
+                    <span th:text="${#numbers.formatDecimal(receipt.amount, 1, 'COMMA', 2, 'POINT')}">
+                        100.00
+                    </span>
+                </div>
+
+            </div>
+
+            <div class="details-title">TRANSACTION DETAILS</div>
+
+            <div class="detail-row">
+                <span class="detail-label">Transaction ID</span>
+                <span class="detail-value"
+                      th:text="${receipt.transactionId}">Transaction ID</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Transaction Type</span>
+                <span class="detail-value">Fund Transfer</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Sender Name</span>
+                <span class="detail-value"
+                      th:text="${receipt.senderName}">Sender Name</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Sender Account</span>
+                <span class="detail-value"
+                      th:text="${receipt.senderAccountNumber}">Sender Account</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Receiver Name</span>
+                <span class="detail-value"
+                      th:text="${receipt.receiverName}">Receiver Name</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Receiver Account</span>
+                <span class="detail-value"
+                      th:text="${receipt.receiverAccountNumber}">Receiver Account</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Date & Time</span>
+                <span class="detail-value"
+                      th:text="${receipt.transactionDate}">Transaction Date</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Status</span>
+                <span class="detail-value">
+                    <span class="status"
+                          th:text="${receipt.status}">COMPLETED</span>
+                </span>
+            </div>
+
+        </div>
+
+        <div class="receipt-footer">
+
+            <p>
+                Thank you for banking with ZAH Bank.<br>
+                This is a computer-generated transaction receipt.
+            </p>
+
+        </div>
+
+    </div>
+
+    <div class="buttons">
+
+        <button class="btn btn-primary" onclick="window.print()">
+            Print / Save PDF
+        </button>
+
+        <a href="/transactions" class="btn btn-secondary">
+            Back to Transactions
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

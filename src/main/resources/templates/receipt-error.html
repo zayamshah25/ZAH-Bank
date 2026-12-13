@@ -1,0 +1,143 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Receipt Unavailable | ZAH Bank</title>
+
+    <link rel="icon" type="image/png" href="/images/icon-192.png">
+    <link rel="apple-touch-icon" href="/images/icon-192.png">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #081321;
+            color: #f4f8fb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .error-card {
+            width: 100%;
+            max-width: 450px;
+            background: #101f30;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+            padding: 45px 30px;
+            text-align: center;
+            box-shadow: 0 25px 70px rgba(0,0,0,0.3);
+        }
+
+        .brand {
+            color: #35d0ba;
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            margin-bottom: 35px;
+        }
+
+        .error-icon {
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: auto auto 25px;
+            background: rgba(255,170,80,0.10);
+            border: 1px solid rgba(255,170,80,0.25);
+            color: #ffb45e;
+            font-size: 35px;
+        }
+
+        h1 {
+            font-size: 23px;
+            margin-bottom: 13px;
+        }
+
+        .message {
+            color: #9aabba;
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 30px;
+        }
+
+        .error-message {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 10px;
+            padding: 13px;
+            color: #ffb45e;
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            border-radius: 10px;
+            background: #35d0ba;
+            color: #081321;
+            font-size: 14px;
+            font-weight: bold;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            background: #24bba6;
+        }
+
+        .footer {
+            color: #718497;
+            font-size: 11px;
+            margin-top: 25px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="error-card">
+
+    <div class="brand">ZAH BANK</div>
+
+    <div class="error-icon">!</div>
+
+    <h1>Receipt Unavailable</h1>
+
+    <p class="message">
+        We couldn't retrieve the requested transaction receipt.
+        The transaction may not exist or may not be accessible
+        from your account.
+    </p>
+
+    <div class="error-message"
+         th:text="${error}">
+        Unable to find this transaction receipt.
+    </div>
+
+    <a href="/transactions" class="btn">
+        Back to Transactions
+    </a>
+
+    <div class="footer">
+        ZAH BANK · DIGITAL BANKING
+    </div>
+
+</div>
+
+</body>
+</html>

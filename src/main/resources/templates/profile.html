@@ -1,0 +1,718 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | ZAH Bank</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="icon" type="image/png" href="/images/icon-192.png">
+    <link rel="apple-touch-icon" href="/images/icon-192.png">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #081321;
+            --surface: #101f30;
+            --surface-light: #162a3d;
+            --teal: #35d0ba;
+            --text: #f4f8fb;
+            --muted: #9aabba;
+            --border: rgba(255,255,255,0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* HEADER */
+
+        header {
+            height: 82px;
+            padding: 0 7%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #0b1929;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand-name {
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: var(--teal);
+        }
+
+        .brand-tagline {
+            font-size: 9px;
+            color: var(--muted);
+            letter-spacing: 1.3px;
+            margin-top: 5px;
+        }
+
+        .back-btn {
+            padding: 11px 17px;
+            border: 1px solid rgba(53,208,186,0.25);
+            border-radius: 9px;
+            color: var(--teal);
+            font-size: 12px;
+            font-weight: 600;
+            transition: 0.25s;
+        }
+
+        .back-btn:hover {
+            background: rgba(53,208,186,0.10);
+        }
+
+        /* PAGE */
+
+        .container {
+            max-width: 1100px;
+            margin: 42px auto;
+            padding: 0 24px;
+        }
+
+        .page-heading {
+            margin-bottom: 27px;
+        }
+
+        .eyebrow {
+            color: var(--teal);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 11px;
+        }
+
+        .page-heading h1 {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.7px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 9px;
+        }
+
+        /* NOTIFICATIONS */
+
+        .error, .success {
+            padding: 14px 17px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .error {
+            background: rgba(255,75,75,0.10);
+            border: 1px solid rgba(255,75,75,0.25);
+            color: #ff9292;
+        }
+
+        .success {
+            background: rgba(53,208,186,0.10);
+            border: 1px solid rgba(53,208,186,0.22);
+            color: var(--teal);
+        }
+
+        /* PROFILE HERO */
+
+        .profile-hero {
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 30px;
+            background: linear-gradient(115deg, #123744, #10505a 60%, #087e83);
+            border: 1px solid rgba(53,208,186,0.16);
+            border-radius: 17px;
+            margin-bottom: 24px;
+        }
+
+        .profile-hero::after {
+            content: "";
+            position: absolute;
+            width: 280px;
+            height: 280px;
+            border: 1px solid rgba(255,255,255,0.10);
+            border-radius: 50%;
+            right: -75px;
+            top: -145px;
+        }
+
+        .identity {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            z-index: 1;
+            min-width: 0;
+        }
+
+        .avatar {
+            width: 75px;
+            height: 75px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.17);
+            border: 1px solid rgba(255,255,255,0.23);
+            color: white;
+            font-size: 30px;
+            font-weight: 800;
+        }
+
+        .identity h2 {
+            font-size: 21px;
+            overflow-wrap: anywhere;
+        }
+
+        .identity p {
+            color: #c2e6e3;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .member-badge {
+            position: relative;
+            z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.17);
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .member-badge span {
+            width: 7px;
+            height: 7px;
+            background: #62f0b2;
+            border-radius: 50%;
+        }
+
+        /* CONTENT GRID */
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 22px;
+            align-items: start;
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 23px 25px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .panel-header h3 {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .panel-header p {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 6px;
+        }
+
+        .panel-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            display: grid;
+            place-items: center;
+            background: rgba(53,208,186,0.10);
+            color: var(--teal);
+            font-size: 18px;
+        }
+
+        /* INFORMATION */
+
+        .information {
+            padding: 8px 25px 20px;
+        }
+
+        .info-row {
+            padding: 19px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.7px;
+            margin-bottom: 9px;
+        }
+
+        .info-value {
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        /* EDIT FORM */
+
+        .form-content {
+            padding: 24px 25px;
+        }
+
+        .form-intro {
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.7;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 19px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 9px;
+        }
+
+        .form-group input {
+            width: 100%;
+            height: 46px;
+            padding: 0 14px;
+            background: #0b1929;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            color: var(--text);
+            font-size: 12px;
+            outline: none;
+            transition: 0.25s;
+        }
+
+        .form-group input:focus {
+            border-color: var(--teal);
+            box-shadow: 0 0 0 3px rgba(53,208,186,0.08);
+        }
+
+        .form-group input[readonly] {
+            color: #7f91a3;
+            cursor: not-allowed;
+            background: #0a1725;
+        }
+
+        .field-note {
+            color: #718397;
+            font-size: 10px;
+            margin-top: 7px;
+        }
+
+        .update-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--teal);
+            color: #071b28;
+            border: none;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.25s;
+            margin-top: 5px;
+        }
+
+        .update-btn:hover {
+            background: #68e7d4;
+            transform: translateY(-1px);
+        }
+
+        /* SECURITY NOTE */
+
+        .security-note {
+            margin-top: 20px;
+            padding: 17px;
+            background: rgba(53,208,186,0.06);
+            border: 1px solid rgba(53,208,186,0.13);
+            border-radius: 11px;
+        }
+
+        .security-note h4 {
+            font-size: 11px;
+            color: var(--teal);
+            margin-bottom: 7px;
+        }
+
+        .security-note p {
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.7;
+        }
+
+        /* FOOTER */
+
+        footer {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 25px 24px 35px;
+            border-top: 1px solid var(--border);
+            color: #718397;
+            font-size: 10px;
+            text-align: center;
+        }
+
+        @media(max-width: 850px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 0 18px;
+                height: 72px;
+            }
+
+            .brand-name {
+                font-size: 20px;
+            }
+
+            .brand-tagline {
+                font-size: 8px;
+            }
+
+            .back-btn {
+                padding: 10px 12px;
+                font-size: 10px;
+            }
+
+            .container {
+                margin: 28px auto;
+                padding: 0 15px;
+            }
+
+            .page-heading h1 {
+                font-size: 24px;
+            }
+
+            .profile-hero {
+                padding: 22px 18px;
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .identity {
+                gap: 14px;
+            }
+
+            .avatar {
+                width: 58px;
+                height: 58px;
+                border-radius: 15px;
+                font-size: 23px;
+            }
+
+            .identity h2 {
+                font-size: 16px;
+            }
+
+            .identity p {
+                font-size: 10px;
+            }
+
+            .member-badge {
+                font-size: 10px;
+            }
+
+            .panel-header {
+                padding: 19px;
+            }
+
+            .information,
+            .form-content {
+                padding-left: 19px;
+                padding-right: 19px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <div class="brand-name">ZAH BANK</div>
+        <div class="brand-tagline">YOUR MONEY. YOUR CONTROL.</div>
+    </div>
+
+    <a th:href="@{/dashboard}" class="back-btn">
+        ← Dashboard
+    </a>
+</header>
+
+<main class="container">
+
+    <div class="page-heading">
+        <div class="eyebrow">CUSTOMER ACCOUNT</div>
+        <h1>My Profile</h1>
+        <p>Manage your personal identity and registered banking information.</p>
+    </div>
+
+    <div class="error"
+         th:if="${error}"
+         th:text="${error}">
+    </div>
+
+    <div class="success"
+         th:if="${success}"
+         th:text="${success}">
+    </div>
+
+    <div th:if="${customer != null}">
+
+        <!-- PROFILE HERO -->
+
+        <section class="profile-hero">
+
+            <div class="identity">
+
+                <div class="avatar"
+                     th:text="${#strings.substring(customer.fullName, 0, 1)}">
+                    Z
+                </div>
+
+                <div>
+                    <h2 th:text="${customer.fullName}">
+                        Customer Name
+                    </h2>
+
+                    <p>ZAH Bank Personal Banking Customer</p>
+                </div>
+
+            </div>
+
+            <div class="member-badge">
+                <span></span>
+                Active Customer
+            </div>
+
+        </section>
+
+        <!-- PROFILE CONTENT -->
+
+        <section class="content-grid">
+
+            <!-- PERSONAL INFORMATION -->
+
+            <div class="panel">
+
+                <div class="panel-header">
+
+                    <div>
+                        <h3>Personal Information</h3>
+                        <p>Your registered customer details</p>
+                    </div>
+
+                    <div class="panel-icon">♙</div>
+
+                </div>
+
+                <div class="information">
+
+                    <div class="info-row">
+                        <div class="info-label">FULL NAME</div>
+                        <div class="info-value"
+                             th:text="${customer.fullName}">
+                            Customer Name
+                        </div>
+                    </div>
+
+                    <div class="info-row">
+                        <div class="info-label">EMAIL ADDRESS</div>
+                        <div class="info-value"
+                             th:text="${customer.email}">
+                            customer@email.com
+                        </div>
+                    </div>
+
+                    <div class="info-row">
+                        <div class="info-label">PHONE NUMBER</div>
+                        <div class="info-value"
+                             th:text="${customer.phone}">
+                            03000000000
+                        </div>
+                    </div>
+
+                    <div class="info-row">
+                        <div class="info-label">ACCOUNT NUMBER</div>
+                        <div class="info-value"
+                             th:text="${customer.accountNumber}">
+                            ZAH000000
+                        </div>
+                    </div>
+
+                    <div class="info-row">
+                        <div class="info-label">ACCOUNT TYPE</div>
+                        <div class="info-value">Customer Account</div>
+                    </div>
+
+                    <div class="info-row">
+                        <div class="info-label">REGISTRATION DATE</div>
+                        <div class="info-value"
+                             th:text="${customer.createdAt}">
+                            Date
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- EDIT PROFILE -->
+
+            <div>
+
+                <div class="panel">
+
+                    <div class="panel-header">
+
+                        <div>
+                            <h3>Edit Profile</h3>
+                            <p>Update your personal details</p>
+                        </div>
+
+                        <div class="panel-icon">✎</div>
+
+                    </div>
+
+                    <div class="form-content">
+
+                        <p class="form-intro">
+                            Keep your contact information accurate and up to date.
+                            Your registered email address cannot be changed here.
+                        </p>
+
+                        <form th:action="@{/profile/update}" method="post">
+
+                            <div class="form-group">
+
+                                <label for="fullName">Full Name</label>
+
+                                <input
+                                        type="text"
+                                        id="fullName"
+                                        name="fullName"
+                                        th:value="${customer.fullName}"
+                                        required
+                                        maxlength="100"
+                                        autocomplete="name">
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label for="phone">Phone Number</label>
+
+                                <input
+                                        type="tel"
+                                        id="phone"
+                                        name="phone"
+                                        th:value="${customer.phone}"
+                                        required
+                                        maxlength="20"
+                                        autocomplete="tel">
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label for="email">Registered Email</label>
+
+                                <input
+                                        type="email"
+                                        id="email"
+                                        th:value="${customer.email}"
+                                        readonly>
+
+                                <div class="field-note">
+                                    Email address is read-only.
+                                </div>
+
+                            </div>
+
+                            <button type="submit" class="update-btn">
+                                Save Profile Changes →
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+                <div class="security-note">
+                    <h4>Account Security</h4>
+                    <p>
+                        Never share your password or confidential account
+                        information with anyone. Use the security settings
+                        to change your password.
+                    </p>
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+<footer>
+    © 2026 ZAH Bank. All Rights Reserved.
+    <br><br>
+    Your Money. Your Control. Your Digital Bank.
+</footer>
+
+</body>
+</html>

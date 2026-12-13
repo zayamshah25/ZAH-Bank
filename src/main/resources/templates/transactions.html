@@ -1,0 +1,1108 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transactions | ZAH Bank</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="icon" type="image/png" href="/images/icon-192.png">
+    <link rel="apple-touch-icon" href="/images/icon-192.png">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #081321;
+            --surface: #101f30;
+            --surface-light: #162a3d;
+            --teal: #35d0ba;
+            --text: #f4f8fb;
+            --muted: #9aabba;
+            --border: rgba(255,255,255,0.08);
+            --green: #53dda7;
+            --red: #ff8585;
+            --blue: #83b8ff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        header {
+            min-height: 82px;
+            padding: 0 7%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #0b1929;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand-name {
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: var(--teal);
+        }
+
+        .brand-tagline {
+            color: var(--muted);
+            font-size: 9px;
+            letter-spacing: 1.3px;
+            margin-top: 5px;
+        }
+
+        .header-link {
+            color: var(--teal);
+            border: 1px solid rgba(53,208,186,0.22);
+            padding: 11px 17px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 600;
+            transition: 0.25s;
+        }
+
+        .header-link:hover {
+            background: rgba(53,208,186,0.10);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 25px;
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .eyebrow {
+            color: var(--teal);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .page-heading h1 {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.7px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .demo-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 15px;
+            background: rgba(53,208,186,0.08);
+            border: 1px solid rgba(53,208,186,0.17);
+            border-radius: 30px;
+            color: var(--teal);
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .demo-badge span {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--teal);
+        }
+
+        .message {
+            padding: 14px 17px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .success {
+            color: var(--green);
+            background: rgba(83,221,167,0.09);
+            border: 1px solid rgba(83,221,167,0.22);
+        }
+
+        .error {
+            color: var(--red);
+            background: rgba(255,92,92,0.09);
+            border: 1px solid rgba(255,92,92,0.22);
+        }
+
+        .section-heading {
+            margin-bottom: 17px;
+        }
+
+        .section-heading h2 {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 6px;
+        }
+
+        .operations-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .operation-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .operation-header {
+            padding: 22px 24px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .operation-icon {
+            width: 45px;
+            height: 45px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .deposit-icon {
+            background: rgba(83,221,167,0.10);
+            color: var(--green);
+        }
+
+        .transfer-icon {
+            background: rgba(131,184,255,0.10);
+            color: var(--blue);
+        }
+
+        .operation-header h3 {
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .operation-header p {
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .operation-body {
+            padding: 23px 24px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #dce6ee;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 9px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            height: 46px;
+            padding: 0 13px;
+            background: #0b1929;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            color: var(--text);
+            font-size: 12px;
+            outline: none;
+            transition: 0.25s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: var(--teal);
+            box-shadow: 0 0 0 3px rgba(53,208,186,0.07);
+        }
+
+        .form-group select option {
+            background: #101f30;
+            color: white;
+        }
+
+        .form-group input::placeholder {
+            color: #718397;
+        }
+
+        .form-hint {
+            color: #718397;
+            font-size: 10px;
+            margin-top: 7px;
+            line-height: 1.6;
+        }
+
+        .submit-btn {
+            width: 100%;
+            min-height: 46px;
+            padding: 12px;
+            background: var(--teal);
+            color: #071b28;
+            border: none;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        .submit-btn:hover {
+            background: #68e7d4;
+            transform: translateY(-1px);
+        }
+
+        .transfer-btn {
+            background: #83b8ff;
+            color: #081a30;
+        }
+
+        .transfer-btn:hover {
+            background: #a4ccff;
+        }
+
+        .notice {
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
+            margin-top: 18px;
+            padding: 14px;
+            background: rgba(53,208,186,0.05);
+            border: 1px solid rgba(53,208,186,0.12);
+            border-radius: 10px;
+        }
+
+        .notice-icon {
+            color: var(--teal);
+            font-size: 16px;
+        }
+
+        .notice p {
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.7;
+        }
+
+        .security-note {
+            display: flex;
+            gap: 9px;
+            align-items: flex-start;
+            padding: 12px;
+            margin-top: -5px;
+            margin-bottom: 18px;
+            border-radius: 9px;
+            background: rgba(131,184,255,0.07);
+            border: 1px solid rgba(131,184,255,0.14);
+            color: #a9cfff;
+            font-size: 10px;
+            line-height: 1.6;
+        }
+
+        .history-section {
+            margin-top: 35px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 23px 25px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .history-header h2 {
+            font-size: 15px;
+        }
+
+        .history-header p {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 6px;
+        }
+
+        .history-label {
+            color: var(--teal);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .filter-panel {
+            padding: 22px 25px;
+            background: #0d1b2b;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .filter-title {
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .filter-group label {
+            display: block;
+            color: #aebdcc;
+            font-size: 10px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            width: 100%;
+            height: 43px;
+            padding: 0 12px;
+            background: #081321;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 11px;
+            outline: none;
+        }
+
+        .filter-group input:focus,
+        .filter-group select:focus {
+            border-color: var(--teal);
+        }
+
+        .filter-group input::placeholder {
+            color: #718397;
+        }
+
+        .filter-group select option {
+            background: #101f30;
+            color: white;
+        }
+
+        .filter-actions {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-top: 17px;
+        }
+
+        .clear-btn {
+            min-height: 40px;
+            padding: 0 18px;
+            background: transparent;
+            border: 1px solid rgba(53,208,186,0.35);
+            color: var(--teal);
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .clear-btn:hover {
+            background: rgba(53,208,186,0.09);
+        }
+
+        .result-count {
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 760px;
+        }
+
+        th {
+            padding: 16px 20px;
+            text-align: left;
+            color: #8498aa;
+            background: #0d1b2b;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 17px 20px;
+            border-bottom: 1px solid var(--border);
+            color: #dce6ee;
+            font-size: 11px;
+            vertical-align: middle;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: rgba(255,255,255,0.018);
+        }
+
+        .transaction-id {
+            color: var(--muted);
+            font-size: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .transaction-type {
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .deposit {
+            color: var(--green);
+        }
+
+        .withdrawal {
+            color: var(--red);
+        }
+
+        .transfer {
+            color: var(--blue);
+        }
+
+        .amount {
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            background: rgba(83,221,167,0.09);
+            color: var(--green);
+            border-radius: 20px;
+            font-size: 9px;
+            font-weight: 700;
+        }
+
+        .date {
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .empty-row {
+            text-align: center;
+            color: var(--muted);
+            padding: 35px;
+        }
+
+        .bottom-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--teal);
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 25px;
+        }
+
+        footer {
+            margin-top: 35px;
+            padding: 25px 10px 30px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            color: #718397;
+            font-size: 10px;
+        }
+
+        @media(max-width: 850px) {
+            .operations-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 0 17px;
+                min-height: 72px;
+            }
+
+            .brand-name {
+                font-size: 20px;
+            }
+
+            .brand-tagline {
+                font-size: 8px;
+            }
+
+            .header-link {
+                padding: 10px 12px;
+                font-size: 10px;
+            }
+
+            .container {
+                margin: 27px auto;
+                padding: 0 15px;
+            }
+
+            .page-heading {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 14px;
+            }
+
+            .page-heading h1 {
+                font-size: 24px;
+            }
+
+            .operation-header,
+            .operation-body,
+            .history-header {
+                padding: 19px;
+            }
+
+            .history-label {
+                display: none;
+            }
+
+            .filter-panel {
+                padding: 19px;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-actions {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <div class="brand-name">ZAH BANK</div>
+        <div class="brand-tagline">YOUR MONEY. YOUR CONTROL.</div>
+    </div>
+
+    <a th:href="@{/dashboard}" class="header-link">
+        ← Dashboard
+    </a>
+</header>
+
+<main class="container">
+
+    <section class="page-heading">
+        <div>
+            <div class="eyebrow">BANKING OPERATIONS</div>
+            <h1>Transactions Center</h1>
+            <p>Manage deposits, withdrawals and secure account transfers.</p>
+        </div>
+
+        <div class="demo-badge">
+            <span></span>
+            DEMO BANKING SYSTEM
+        </div>
+    </section>
+
+    <div th:if="${success}" class="message success" th:text="${success}"></div>
+    <div th:if="${error}" class="message error" th:text="${error}"></div>
+
+    <section>
+
+        <div class="section-heading">
+            <h2>Money Operations</h2>
+            <p>Perform transactions using your ZAH Bank account.</p>
+        </div>
+
+        <div class="operations-grid">
+
+            <div class="operation-card">
+
+                <div class="operation-header">
+                    <div class="operation-icon deposit-icon">⇅</div>
+                    <div>
+                        <h3>Deposit & Withdrawal</h3>
+                        <p>Manage your account balance</p>
+                    </div>
+                </div>
+
+                <div class="operation-body">
+
+                    <form th:action="@{/transaction/process}" method="post">
+
+                        <div class="form-group">
+                            <label for="transactionType">Transaction Type</label>
+                            <select id="transactionType" name="transactionType" required>
+                                <option value="DEPOSIT">Deposit Money</option>
+                                <option value="WITHDRAWAL">Withdraw Money</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="amount">Transaction Amount (PKR)</label>
+                            <input type="number" id="amount" name="amount"
+                                   min="0.01" step="0.01"
+                                   placeholder="Enter amount" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="description">Description</label>
+                            <input type="text" id="description" name="description"
+                                   maxlength="150"
+                                   placeholder="Enter transaction description">
+                        </div>
+
+                        <button type="submit" class="submit-btn">
+                            Submit Transaction →
+                        </button>
+
+                    </form>
+
+                    <div class="notice">
+                        <div class="notice-icon">ⓘ</div>
+                        <p>
+                            Academic demo only. Deposits and withdrawals
+                            are simulated. No real money is involved.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="operation-card">
+
+                <div class="operation-header">
+                    <div class="operation-icon transfer-icon">⇄</div>
+                    <div>
+                        <h3>Secure Fund Transfer</h3>
+                        <p>Review recipient details before authorization</p>
+                    </div>
+                </div>
+
+                <div class="operation-body">
+
+                    <form th:action="@{/transaction/transfer}" method="post">
+
+                        <div class="form-group">
+                            <label for="receiverAccountNumber">Receiver Account Number</label>
+                            <input type="text"
+                                   id="receiverAccountNumber"
+                                   name="receiverAccountNumber"
+                                   placeholder="Enter receiver ZAH account"
+                                   maxlength="30" required>
+
+                            <div class="form-hint">
+                                Carefully enter the recipient's ZAH Bank account number.
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="transferAmount">Transfer Amount (PKR)</label>
+                            <input type="number"
+                                   id="transferAmount"
+                                   name="amount"
+                                   min="0.01" max="50000" step="0.01"
+                                   placeholder="Enter transfer amount" required>
+
+                            <div class="form-hint">
+                                Maximum single transfer: Rs. 50,000.
+                            </div>
+                        </div>
+
+                        <div class="security-note">
+                            <span>🔐</span>
+                            <span>
+                                Your transfer will not be processed immediately.
+                                First review the registered recipient's identity.
+                                Transaction PIN will be required in the next step.
+                            </span>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Transfer Method</label>
+                            <input type="text" value="Internal ZAH Bank Transfer" readonly>
+
+                            <div class="form-hint">
+                                Transfers are available between ZAH Bank demo accounts.
+                            </div>
+                        </div>
+
+                        <button type="submit" class="submit-btn transfer-btn">
+                            Continue to Review →
+                        </button>
+
+                    </form>
+
+                    <div class="notice">
+                        <div class="notice-icon">ⓘ</div>
+                        <p>
+                            Academic demo only. Transfers are simulated
+                            between demo accounts. No real money is transferred.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="history-section">
+
+        <div class="history-header">
+            <div>
+                <h2>Transaction History</h2>
+                <p>Search and filter your account's recorded transaction activity.</p>
+            </div>
+
+            <div class="history-label">ACCOUNT LEDGER</div>
+        </div>
+
+        <div class="filter-panel">
+
+            <div class="filter-title">
+                🔎 Search & Filter Transactions
+            </div>
+
+            <div class="filter-grid">
+
+                <div class="filter-group">
+                    <label for="searchTransactionId">Transaction ID</label>
+                    <input type="text"
+                           id="searchTransactionId"
+                           placeholder="Enter transaction ID">
+                </div>
+
+                <div class="filter-group">
+                    <label for="filterType">Transaction Type</label>
+                    <select id="filterType">
+                        <option value="">All Transactions</option>
+                        <option value="DEPOSIT">Deposit</option>
+                        <option value="WITHDRAWAL">Withdrawal</option>
+                        <option value="TRANSFER_SENT">Transfer Sent</option>
+                        <option value="TRANSFER_RECEIVED">Transfer Received</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filterMinAmount">Minimum Amount (PKR)</label>
+                    <input type="number" id="filterMinAmount"
+                           min="0" step="0.01" placeholder="Minimum amount">
+                </div>
+
+                <div class="filter-group">
+                    <label for="filterMaxAmount">Maximum Amount (PKR)</label>
+                    <input type="number" id="filterMaxAmount"
+                           min="0" step="0.01" placeholder="Maximum amount">
+                </div>
+
+                <div class="filter-group">
+                    <label for="filterFromDate">From Date</label>
+                    <input type="date" id="filterFromDate">
+                </div>
+
+                <div class="filter-group">
+                    <label for="filterToDate">To Date</label>
+                    <input type="date" id="filterToDate">
+                </div>
+
+            </div>
+
+            <div class="filter-actions">
+                <button type="button" class="clear-btn" id="clearFilters">
+                    ✕ Clear Filters
+                </button>
+
+                <span class="result-count" id="resultCount">
+                    Showing transactions
+                </span>
+            </div>
+
+        </div>
+
+        <div class="table-wrapper">
+
+            <table id="transactionTable">
+
+                <thead>
+                <tr>
+                    <th>Transaction ID</th>
+                    <th>Transaction Type</th>
+                    <th>Amount</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+                </thead>
+
+                <tbody id="transactionTableBody">
+
+                <tr th:each="transaction : ${transactions}"
+                    class="transaction-row"
+                    th:attr="data-id=${transaction.transactionId},
+                             data-type=${transaction.transactionType},
+                             data-amount=${transaction.amount},
+                             data-date=${transaction.transactionDate}">
+
+                    <td class="transaction-id"
+                        th:text="${transaction.transactionId}">
+                    </td>
+
+                    <td th:text="${transaction.transactionType}"
+                        th:class="${transaction.transactionType == 'DEPOSIT'} ? 'transaction-type deposit' :
+                        (${transaction.transactionType == 'WITHDRAWAL'} ? 'transaction-type withdrawal' : 'transaction-type transfer')">
+                    </td>
+
+                    <td class="amount"
+                        th:text="${'PKR ' + transaction.amount}">
+                    </td>
+
+                    <td th:text="${transaction.description}"></td>
+
+                    <td>
+                        <span class="status" th:text="${transaction.status}"></span>
+                    </td>
+
+                    <td class="date" th:text="${transaction.transactionDate}"></td>
+
+                </tr>
+
+                <tr id="noTransactions"
+                    th:if="${#lists.isEmpty(transactions)}">
+                    <td colspan="6" class="empty-row">
+                        No transactions found in your account.
+                    </td>
+                </tr>
+
+                <tr id="noFilterResults" style="display:none;">
+                    <td colspan="6" class="empty-row">
+                        No transactions match your search or filters.
+                    </td>
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <a th:href="@{/dashboard}" class="bottom-link">
+        ← Return to Customer Dashboard
+    </a>
+
+    <footer>
+        © 2026 ZAH Bank. All Rights Reserved.
+        <br><br>
+        Your Money. Your Control. Your Digital Bank.
+    </footer>
+
+</main>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const searchInput = document.getElementById("searchTransactionId");
+        const typeFilter = document.getElementById("filterType");
+        const minAmountInput = document.getElementById("filterMinAmount");
+        const maxAmountInput = document.getElementById("filterMaxAmount");
+        const fromDateInput = document.getElementById("filterFromDate");
+        const toDateInput = document.getElementById("filterToDate");
+
+        const clearButton = document.getElementById("clearFilters");
+        const resultCount = document.getElementById("resultCount");
+
+        const rows = Array.from(
+            document.querySelectorAll(".transaction-row")
+        );
+
+        const noFilterResults = document.getElementById("noFilterResults");
+
+        function getDateValue(value) {
+
+            if (!value) return "";
+
+            const date = new Date(value);
+
+            if (!isNaN(date.getTime())) {
+                return date.getFullYear() + "-" +
+                    String(date.getMonth() + 1).padStart(2, "0") + "-" +
+                    String(date.getDate()).padStart(2, "0");
+            }
+
+            const fallback = new Date(value.replace(" ", "T"));
+
+            if (!isNaN(fallback.getTime())) {
+                return fallback.getFullYear() + "-" +
+                    String(fallback.getMonth() + 1).padStart(2, "0") + "-" +
+                    String(fallback.getDate()).padStart(2, "0");
+            }
+
+            return value.substring(0, 10);
+        }
+
+        function applyFilters() {
+
+            const searchValue = searchInput.value.trim().toLowerCase();
+            const selectedType = typeFilter.value.toUpperCase();
+
+            const minAmount = minAmountInput.value === ""
+                ? null : Number(minAmountInput.value);
+
+            const maxAmount = maxAmountInput.value === ""
+                ? null : Number(maxAmountInput.value);
+
+            const fromDate = fromDateInput.value;
+            const toDate = toDateInput.value;
+
+            let visibleCount = 0;
+
+            rows.forEach(function (row) {
+
+                const transactionId =
+                    (row.dataset.id || "").toLowerCase();
+
+                const transactionType =
+                    (row.dataset.type || "").toUpperCase();
+
+                const amount = Number(row.dataset.amount);
+
+                const transactionDate =
+                    getDateValue(row.dataset.date || "");
+
+                const matchesId =
+                    !searchValue || transactionId.includes(searchValue);
+
+                const matchesType =
+                    !selectedType ||
+                    transactionType === selectedType ||
+                    (selectedType === "TRANSFER_SENT" &&
+                        transactionType === "TRANSFER") ||
+                    (selectedType === "TRANSFER_RECEIVED" &&
+                        transactionType === "TRANSFER");
+
+                const matchesMin =
+                    minAmount === null ||
+                    (Number.isFinite(amount) && amount >= minAmount);
+
+                const matchesMax =
+                    maxAmount === null ||
+                    (Number.isFinite(amount) && amount <= maxAmount);
+
+                const matchesFrom =
+                    !fromDate || transactionDate >= fromDate;
+
+                const matchesTo =
+                    !toDate || transactionDate <= toDate;
+
+                const showRow =
+                    matchesId &&
+                    matchesType &&
+                    matchesMin &&
+                    matchesMax &&
+                    matchesFrom &&
+                    matchesTo;
+
+                row.style.display = showRow ? "" : "none";
+
+                if (showRow) {
+                    visibleCount++;
+                }
+            });
+
+            if (noFilterResults) {
+                noFilterResults.style.display =
+                    rows.length > 0 && visibleCount === 0 ? "" : "none";
+            }
+
+            resultCount.textContent =
+                "Showing " + visibleCount + " of " +
+                rows.length + " transactions";
+        }
+
+        searchInput.addEventListener("input", applyFilters);
+        typeFilter.addEventListener("change", applyFilters);
+        minAmountInput.addEventListener("input", applyFilters);
+        maxAmountInput.addEventListener("input", applyFilters);
+        fromDateInput.addEventListener("change", applyFilters);
+        toDateInput.addEventListener("change", applyFilters);
+
+        clearButton.addEventListener("click", function () {
+
+            searchInput.value = "";
+            typeFilter.value = "";
+            minAmountInput.value = "";
+            maxAmountInput.value = "";
+            fromDateInput.value = "";
+            toDateInput.value = "";
+
+            applyFilters();
+        });
+
+        applyFilters();
+    });
+</script>
+
+<!-- MOBILE BOTTOM NAVIGATION -->
+<div th:replace="~{fragments/customer-bottom-nav :: bottomNavigation}"></div>
+
+</body>
+</html>

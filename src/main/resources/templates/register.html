@@ -1,0 +1,704 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Account | ZAH Bank</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="icon" type="image/png" href="/images/icon-192.png">
+    <link rel="apple-touch-icon" href="/images/icon-192.png">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #081321;
+            --surface: #101f30;
+            --surface-light: #162a3d;
+            --teal: #35d0ba;
+            --text: #f4f8fb;
+            --muted: #9aabba;
+            --border: rgba(255,255,255,0.09);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 35px;
+            font-family: 'Inter', Arial, sans-serif;
+            background:
+                    radial-gradient(circle at 80% 10%, rgba(53,208,186,0.08), transparent 28%),
+                    var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .register-wrapper {
+            width: 100%;
+            max-width: 1160px;
+            display: grid;
+            grid-template-columns: 0.85fr 1.15fr;
+            min-height: 700px;
+            background: #0d1c2c;
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 35px 100px rgba(0,0,0,0.38);
+        }
+
+        /* LEFT PANEL */
+
+        .intro-panel {
+            padding: 55px 45px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background:
+                    radial-gradient(circle at 20% 70%, rgba(53,208,186,0.14), transparent 35%),
+                    linear-gradient(155deg, #102a40, #091827);
+        }
+
+        .intro-panel::before {
+            content: "";
+            position: absolute;
+            width: 380px;
+            height: 380px;
+            border: 1px solid rgba(53,208,186,0.12);
+            border-radius: 50%;
+            right: -190px;
+            bottom: 40px;
+        }
+
+        .intro-panel::after {
+            content: "";
+            position: absolute;
+            width: 290px;
+            height: 290px;
+            border: 1px solid rgba(53,208,186,0.12);
+            border-radius: 50%;
+            right: -145px;
+            bottom: 85px;
+        }
+
+        .intro-content,
+        .intro-footer {
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: var(--teal);
+        }
+
+        .logo span {
+            color: white;
+        }
+
+        .tagline {
+            color: var(--muted);
+            font-size: 11px;
+            letter-spacing: 1px;
+            margin-top: 8px;
+        }
+
+        .intro-main {
+            margin-top: 105px;
+        }
+
+        .eyebrow {
+            color: var(--teal);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 22px;
+        }
+
+        .intro-main h1 {
+            font-size: clamp(34px, 4vw, 44px);
+            line-height: 1.2;
+            letter-spacing: -1.5px;
+            margin-bottom: 20px;
+        }
+
+        .intro-main h1 span {
+            color: var(--teal);
+        }
+
+        .intro-main p {
+            color: #a8b8c7;
+            font-size: 13px;
+            line-height: 1.9;
+            max-width: 350px;
+        }
+
+        .benefits {
+            margin-top: 42px;
+            display: flex;
+            flex-direction: column;
+            gap: 23px;
+        }
+
+        .benefit {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .benefit-icon {
+            width: 39px;
+            height: 39px;
+            flex-shrink: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 10px;
+            color: var(--teal);
+            background: rgba(53,208,186,0.10);
+            border: 1px solid rgba(53,208,186,0.17);
+            font-size: 16px;
+        }
+
+        .benefit-text strong {
+            display: block;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .benefit-text small {
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .intro-footer {
+            color: #71869a;
+            font-size: 10px;
+            margin-top: 50px;
+        }
+
+        /* RIGHT PANEL */
+
+        .form-panel {
+            padding: 55px 65px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .mobile-logo {
+            display: none;
+        }
+
+        .form-top {
+            margin-bottom: 32px;
+        }
+
+        .form-label {
+            color: var(--teal);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 13px;
+        }
+
+        .form-top h2 {
+            font-size: 30px;
+            letter-spacing: -1px;
+            margin-bottom: 9px;
+        }
+
+        .form-top p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .message {
+            padding: 12px 14px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .error {
+            color: #ff9da4;
+            background: rgba(220,53,69,0.10);
+            border: 1px solid rgba(220,53,69,0.22);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            column-gap: 18px;
+            row-gap: 0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            color: #dce5ec;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 9px;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            top: 50%;
+            left: 14px;
+            transform: translateY(-50%);
+            color: #8195a7;
+            font-size: 14px;
+            pointer-events: none;
+        }
+
+        input {
+            width: 100%;
+            height: 48px;
+            padding: 0 13px 0 40px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.11);
+            outline: none;
+            background: #101f30;
+            color: white;
+            font-family: inherit;
+            font-size: 12px;
+            transition: 0.25s;
+        }
+
+        input::placeholder {
+            color: #718496;
+        }
+
+        input:focus {
+            border-color: var(--teal);
+            box-shadow: 0 0 0 3px rgba(53,208,186,0.09);
+            background: #122438;
+        }
+
+        .form-note {
+            color: #7f92a4;
+            font-size: 10px;
+            line-height: 1.6;
+            margin: -4px 0 22px;
+        }
+
+        .create-btn {
+            width: 100%;
+            height: 51px;
+            border: none;
+            border-radius: 8px;
+            background: var(--teal);
+            color: #071b2b;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 8px 25px rgba(53,208,186,0.12);
+        }
+
+        .create-btn:hover {
+            background: #65e4d2;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(53,208,186,0.2);
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 25px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .login-link a {
+            color: var(--teal);
+            text-decoration: none;
+            font-weight: 700;
+            margin-left: 4px;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            color: #a8b8c7;
+            text-decoration: none;
+            font-size: 11px;
+            margin-top: 23px;
+        }
+
+        .back-link:hover {
+            color: var(--teal);
+        }
+
+        .footer {
+            text-align: center;
+            color: #64798c;
+            font-size: 9px;
+            margin-top: 35px;
+        }
+
+        @media(max-width: 950px) {
+            body {
+                padding: 20px;
+            }
+
+            .intro-panel {
+                padding: 40px 30px;
+            }
+
+            .form-panel {
+                padding: 45px 35px;
+            }
+
+            .intro-main h1 {
+                font-size: 34px;
+            }
+        }
+
+        @media(max-width: 700px) {
+            body {
+                padding: 15px;
+                align-items: flex-start;
+            }
+
+            .register-wrapper {
+                max-width: 480px;
+                grid-template-columns: 1fr;
+                min-height: auto;
+                margin: auto;
+            }
+
+            .intro-panel {
+                display: none;
+            }
+
+            .form-panel {
+                padding: 35px 25px;
+            }
+
+            .mobile-logo {
+                display: block;
+                color: var(--teal);
+                font-size: 22px;
+                font-weight: 800;
+                letter-spacing: 2px;
+                margin-bottom: 35px;
+            }
+
+            .mobile-logo span {
+                color: white;
+            }
+
+            .form-top h2 {
+                font-size: 27px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+
+            .footer {
+                margin-top: 30px;
+            }
+        }
+
+        @media(prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="register-wrapper">
+
+    <!-- LEFT INTRODUCTION PANEL -->
+
+    <section class="intro-panel">
+
+        <div class="intro-content">
+
+            <div class="logo">
+                ZAH <span>BANK</span>
+            </div>
+
+            <div class="tagline">
+                YOUR MONEY. YOUR CONTROL.
+            </div>
+
+            <div class="intro-main">
+
+                <div class="eyebrow">
+                    YOUR DIGITAL BANKING JOURNEY
+                </div>
+
+                <h1>
+                    A smarter way to
+                    <span>bank digitally.</span>
+                </h1>
+
+                <p>
+                    Create your ZAH Bank account and explore a
+                    modern digital banking experience designed
+                    to keep your finances organized and accessible.
+                </p>
+
+                <div class="benefits">
+
+                    <div class="benefit">
+                        <div class="benefit-icon">↗</div>
+                        <div class="benefit-text">
+                            <strong>Easy Account Access</strong>
+                            <small>Access your account through one platform.</small>
+                        </div>
+                    </div>
+
+                    <div class="benefit">
+                        <div class="benefit-icon">▤</div>
+                        <div class="benefit-text">
+                            <strong>Transaction Overview</strong>
+                            <small>Keep track of your banking activity.</small>
+                        </div>
+                    </div>
+
+                    <div class="benefit">
+                        <div class="benefit-icon">◇</div>
+                        <div class="benefit-text">
+                            <strong>Personal Dashboard</strong>
+                            <small>Manage your profile and account details.</small>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="intro-footer">
+            © 2026 ZAH Bank. All Rights Reserved.
+        </div>
+
+    </section>
+
+
+    <!-- REGISTRATION FORM PANEL -->
+
+    <main class="form-panel">
+
+        <div class="mobile-logo">
+            ZAH <span>BANK</span>
+        </div>
+
+        <div class="form-top">
+
+            <div class="form-label">
+                NEW CUSTOMER REGISTRATION
+            </div>
+
+            <h2>Create Your Account</h2>
+
+            <p>
+                Enter your details below to get started
+                with your ZAH Bank account.
+            </p>
+
+        </div>
+
+
+        <div class="message error"
+             th:if="${error}"
+             th:text="${error}">
+        </div>
+
+
+        <form th:action="@{/register}" method="post">
+
+            <div class="form-grid">
+
+                <div class="form-group full-width">
+
+                    <label for="fullName">
+                        Full Name
+                    </label>
+
+                    <div class="input-wrap">
+                        <span class="input-icon">♙</span>
+
+                        <input
+                                type="text"
+                                id="fullName"
+                                name="fullName"
+                                placeholder="Enter your full name"
+                                autocomplete="name"
+                                required
+                                maxlength="100">
+                    </div>
+
+                </div>
+
+
+                <div class="form-group full-width">
+
+                    <label for="email">
+                        Email Address
+                    </label>
+
+                    <div class="input-wrap">
+                        <span class="input-icon">✉</span>
+
+                        <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                placeholder="Enter your email address"
+                                autocomplete="email"
+                                required
+                                maxlength="150">
+                    </div>
+
+                </div>
+
+
+                <div class="form-group full-width">
+
+                    <label for="phone">
+                        Phone Number
+                    </label>
+
+                    <div class="input-wrap">
+                        <span class="input-icon">☎</span>
+
+                        <input
+                                type="tel"
+                                id="phone"
+                                name="phone"
+                                placeholder="Enter your phone number"
+                                autocomplete="tel"
+                                required
+                                maxlength="20">
+                    </div>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="password">
+                        Create Password
+                    </label>
+
+                    <div class="input-wrap">
+                        <span class="input-icon">⌑</span>
+
+                        <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Minimum 8 characters"
+                                autocomplete="new-password"
+                                minlength="8"
+                                required>
+                    </div>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="confirmPassword">
+                        Confirm Password
+                    </label>
+
+                    <div class="input-wrap">
+                        <span class="input-icon">⌑</span>
+
+                        <input
+                                type="password"
+                                id="confirmPassword"
+                                name="confirmPassword"
+                                placeholder="Repeat password"
+                                autocomplete="new-password"
+                                minlength="8"
+                                required>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <p class="form-note">
+                Use at least 8 characters for your password.
+                Keep your login credentials private.
+            </p>
+
+
+            <button type="submit" class="create-btn">
+                Create My Account &nbsp; →
+            </button>
+
+        </form>
+
+
+        <div class="login-link">
+            Already have an account?
+            <a th:href="@{/login}">Sign In</a>
+        </div>
+
+
+        <a class="back-link" th:href="@{/}">
+            ← Return to Homepage
+        </a>
+
+
+        <div class="footer">
+            © 2026 ZAH Bank. All Rights Reserved.
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

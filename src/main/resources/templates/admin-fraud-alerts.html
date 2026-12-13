@@ -1,0 +1,621 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Fraud Monitoring | ZAH Bank</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="icon" type="image/png" href="/images/icon-192.png">
+    <link rel="apple-touch-icon" href="/images/icon-192.png">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #081321;
+            --surface: #101f30;
+            --surface-light: #162a3d;
+            --teal: #35d0ba;
+            --text: #f4f8fb;
+            --muted: #9aabba;
+            --border: rgba(255,255,255,0.08);
+            --red: #ff6b7a;
+            --green: #35d0ba;
+            --yellow: #f5bd4f;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: #0b1928;
+            border-right: 1px solid var(--border);
+            padding: 30px 18px;
+            position: fixed;
+            inset: 0 auto 0 0;
+            z-index: 10;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 45px;
+            padding-left: 10px;
+        }
+
+        .brand span {
+            color: var(--teal);
+        }
+
+        .nav-label {
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin: 25px 10px 12px;
+        }
+
+        .nav-link {
+            display: block;
+            color: var(--muted);
+            text-decoration: none;
+            padding: 13px 14px;
+            border-radius: 10px;
+            margin-bottom: 6px;
+            font-size: 13px;
+            transition: .2s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--teal);
+            background: rgba(53,208,186,.10);
+        }
+
+        .logout-form {
+            margin: 0;
+        }
+
+        .logout-button {
+            display: block;
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            padding: 13px 14px;
+            border-radius: 10px;
+            margin-bottom: 6px;
+            font-family: inherit;
+            font-size: 13px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .logout-button:hover {
+            color: var(--teal);
+            background: rgba(53,208,186,.10);
+            opacity: 1;
+        }
+
+        .main {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+            padding: 35px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        .topbar h1 {
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .topbar p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        .admin-tag {
+            background: rgba(53,208,186,.10);
+            color: var(--teal);
+            border: 1px solid rgba(53,208,186,.2);
+            padding: 10px 15px;
+            border-radius: 9px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 23px;
+        }
+
+        .stat-card p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card h2 {
+            font-size: 29px;
+            font-weight: 800;
+        }
+
+        .stat-card.total h2 {
+            color: var(--teal);
+        }
+
+        .stat-card.review h2 {
+            color: var(--yellow);
+        }
+
+        .stat-card.resolved h2 {
+            color: var(--green);
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 23px 25px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .panel-header h3 {
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .panel-header span {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .alert {
+            margin: 18px 22px 0;
+            padding: 13px 16px;
+            border-radius: 9px;
+            font-size: 12px;
+        }
+
+        .success {
+            background: rgba(53,208,186,.10);
+            color: var(--teal);
+            border: 1px solid rgba(53,208,186,.2);
+        }
+
+        .error {
+            background: rgba(255,107,122,.10);
+            color: var(--red);
+            border: 1px solid rgba(255,107,122,.2);
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        th {
+            text-align: left;
+            color: var(--muted);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: .8px;
+            padding: 17px 20px;
+            background: rgba(255,255,255,.015);
+        }
+
+        td {
+            padding: 18px 20px;
+            border-top: 1px solid var(--border);
+            font-size: 12px;
+            color: var(--text);
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .amount {
+            color: var(--teal);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .type {
+            color: var(--yellow);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .status-review {
+            color: var(--yellow);
+            background: rgba(245,189,79,.12);
+        }
+
+        .status-resolved {
+            color: var(--green);
+            background: rgba(53,208,186,.12);
+        }
+
+        .action-form {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        select {
+            background: var(--surface-light);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 8px;
+            font-size: 11px;
+            outline: none;
+        }
+
+        button {
+            background: var(--teal);
+            color: #071521;
+            border: none;
+            padding: 9px 12px;
+            border-radius: 7px;
+            font-size: 10px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: .85;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 55px 20px;
+            color: var(--muted);
+        }
+
+        .empty strong {
+            display: block;
+            color: var(--text);
+            font-size: 15px;
+            margin-bottom: 9px;
+        }
+
+        .footer-note {
+            padding: 18px 24px;
+            color: var(--muted);
+            font-size: 10px;
+            border-top: 1px solid var(--border);
+        }
+
+        @media(max-width: 900px) {
+            .sidebar {
+                width: 210px;
+            }
+
+            .main {
+                margin-left: 210px;
+                width: calc(100% - 210px);
+                padding: 25px 18px;
+            }
+        }
+
+        @media(max-width: 650px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+                padding: 15px;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .layout {
+                display: block;
+            }
+
+            .brand {
+                margin-bottom: 12px;
+            }
+
+            .nav-label {
+                margin-top: 12px;
+            }
+
+            .main {
+                margin-left: 0;
+                width: 100%;
+                padding: 22px 14px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+            }
+
+            .topbar h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="brand">ZAH <span>BANK</span></div>
+
+        <div class="nav-label">ADMINISTRATION</div>
+
+        <a href="/admin/dashboard" class="nav-link">
+            Dashboard
+        </a>
+
+        <a href="/admin/customers" class="nav-link">
+            Customer Directory
+        </a>
+
+        <a href="/admin/transactions" class="nav-link">
+            Transaction Monitoring
+        </a>
+
+        <a href="/admin/officers" class="nav-link">
+            Manage Officers
+        </a>
+
+        <a href="/admin/fraud-alerts" class="nav-link active">
+            Fraud Monitoring
+        </a>
+
+        <div class="nav-label">ACCOUNT</div>
+
+        <!-- Secure POST logout with CSRF token -->
+        <form th:action="@{/logout}" method="post" class="logout-form">
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <button type="submit" class="logout-button">
+                Sign Out
+            </button>
+
+        </form>
+
+    </aside>
+
+    <main class="main">
+
+        <div class="topbar">
+            <div>
+                <h1>Fraud Monitoring Center</h1>
+                <p>Security intelligence and suspicious transaction monitoring.</p>
+            </div>
+
+            <div class="admin-tag">ADMIN SECURITY</div>
+        </div>
+
+        <div th:if="${success}" class="alert success"
+             th:text="${success}"></div>
+
+        <div th:if="${error}" class="alert error"
+             th:text="${error}"></div>
+
+        <section class="stats">
+
+            <div class="stat-card total">
+                <p>Total Fraud Alerts</p>
+                <h2 th:text="${totalAlerts}">0</h2>
+            </div>
+
+            <div class="stat-card review">
+                <p>Pending Review</p>
+                <h2 th:text="${reviewCount}">0</h2>
+            </div>
+
+            <div class="stat-card resolved">
+                <p>Resolved Alerts</p>
+                <h2 th:text="${resolvedCount}">0</h2>
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <div class="panel-header">
+                <h3>Security Alert Records</h3>
+                <span>Live Firestore Records</span>
+            </div>
+
+            <div class="table-wrap"
+                 th:if="${not #lists.isEmpty(alerts)}">
+
+                <table>
+
+                    <thead>
+                    <tr>
+                        <th>Alert ID</th>
+                        <th>Customer ID</th>
+                        <th>Transaction ID</th>
+                        <th>Amount</th>
+                        <th>Alert Type</th>
+                        <th>Date / Time</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="alert : ${alerts}">
+
+                        <td class="muted"
+                            th:text="${alert.alertId != null ? alert.alertId : alert.documentId}">
+                            Alert ID
+                        </td>
+
+                        <td th:text="${alert.customerId}">
+                            Customer ID
+                        </td>
+
+                        <td class="muted"
+                            th:text="${alert.transactionId}">
+                            Transaction ID
+                        </td>
+
+                        <td class="amount"
+                            th:text="${'Rs. ' + #numbers.formatDecimal(alert.amount, 1, 2)}">
+                            Rs. 0.00
+                        </td>
+
+                        <td class="type"
+                            th:text="${alert.alertMessage}">
+                            HIGH_AMOUNT
+                        </td>
+
+                        <td class="muted"
+                            th:text="${alert.createdAt}">
+                            Date
+                        </td>
+
+                        <td>
+                            <span class="status"
+                                  th:classappend="${alert.status == 'RESOLVED' ? ' status-resolved' : ' status-review'}"
+                                  th:text="${alert.status}">
+                                REVIEW
+                            </span>
+                        </td>
+
+                        <td>
+
+                            <form class="action-form"
+                                  th:action="@{/admin/fraud-alerts/status}"
+                                  method="post">
+
+                                <input type="hidden"
+                                       th:name="${_csrf.parameterName}"
+                                       th:value="${_csrf.token}">
+
+                                <input type="hidden"
+                                       name="alertId"
+                                       th:value="${alert.documentId}">
+
+                                <select name="status">
+
+                                    <option value="REVIEW"
+                                            th:selected="${alert.status == 'REVIEW'}">
+                                        Review
+                                    </option>
+
+                                    <option value="RESOLVED"
+                                            th:selected="${alert.status == 'RESOLVED'}">
+                                        Resolved
+                                    </option>
+
+                                </select>
+
+                                <button type="submit">
+                                    Update
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="empty"
+                 th:if="${#lists.isEmpty(alerts)}">
+
+                <strong>No Fraud Alerts Found</strong>
+
+                No suspicious transaction records are currently available.
+
+            </div>
+
+            <div class="footer-note">
+                ZAH Bank Security System · Academic Demonstration Module
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

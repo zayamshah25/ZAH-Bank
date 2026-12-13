@@ -1,0 +1,412 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Virtual Debit Card | ZAH Bank</title>
+
+    <link rel="icon" type="image/png" href="/images/icon-192.png">
+    <link rel="apple-touch-icon" href="/images/icon-192.png">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background: #081321;
+            color: #f4f8fb;
+            padding: 35px 20px;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: auto;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+            gap: 15px;
+        }
+
+        .brand {
+            color: #35d0ba;
+            font-size: 23px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .back {
+            color: #9aabba;
+            text-decoration: none;
+        }
+
+        h1 {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #9aabba;
+            margin-bottom: 30px;
+        }
+
+        .alert {
+            padding: 14px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .success {
+            background: rgba(53, 208, 186, 0.12);
+            color: #35d0ba;
+        }
+
+        .error {
+            background: rgba(255, 75, 75, 0.12);
+            color: #ff7777;
+        }
+
+        .card {
+            max-width: 500px;
+            min-height: 285px;
+            padding: 30px;
+            border-radius: 22px;
+            background: linear-gradient(135deg, #173c50, #102337 60%, #087e78);
+            border: 1px solid rgba(255,255,255,0.15);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.35);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .card::after {
+            content: "";
+            position: absolute;
+            width: 240px;
+            height: 240px;
+            border: 1px solid rgba(255,255,255,0.09);
+            border-radius: 50%;
+            right: -80px;
+            bottom: -100px;
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-label {
+            font-size: 12px;
+            letter-spacing: 3px;
+            color: #b7d4d8;
+        }
+
+        .chip {
+            width: 45px;
+            height: 34px;
+            border-radius: 7px;
+            background: linear-gradient(135deg, #d5c28b, #8e9b83);
+            border: 1px solid rgba(0,0,0,0.2);
+        }
+
+        .card-number {
+            font-size: 23px;
+            letter-spacing: 3px;
+            margin-top: 42px;
+            margin-bottom: 28px;
+            overflow-wrap: anywhere;
+        }
+
+        .card-bottom {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .field-label {
+            color: #a9c5ca;
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            margin-bottom: 8px;
+        }
+
+        .field-value {
+            font-size: 14px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .card-brand {
+            font-size: 20px;
+            font-weight: bold;
+            font-style: italic;
+            align-self: end;
+        }
+
+        .panel {
+            background: #101f30;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .panel h2 {
+            font-size: 19px;
+            margin-bottom: 12px;
+        }
+
+        .muted {
+            color: #9aabba;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 12px;
+        }
+
+        .active {
+            background: rgba(53,208,186,0.13);
+            color: #35d0ba;
+        }
+
+        .frozen {
+            background: rgba(255,170,70,0.13);
+            color: #ffbd69;
+        }
+
+        button {
+            border: none;
+            border-radius: 9px;
+            padding: 13px 20px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        .primary {
+            background: #35d0ba;
+            color: #081321;
+        }
+
+        .danger {
+            background: #e2a04a;
+            color: #081321;
+        }
+
+        .secondary {
+            background: #24394c;
+            color: #f4f8fb;
+        }
+
+        form {
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        .note {
+            font-size: 12px;
+            color: #9aabba;
+            margin-top: 18px;
+            line-height: 1.6;
+        }
+
+        @media(max-width: 550px) {
+            body {
+                padding: 22px 14px;
+            }
+
+            h1 {
+                font-size: 25px;
+            }
+
+            .card {
+                min-height: 250px;
+                padding: 22px;
+            }
+
+            .card-number {
+                font-size: 18px;
+                letter-spacing: 2px;
+            }
+
+            .field-value {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="topbar">
+        <div class="brand">ZAH BANK</div>
+        <a class="back" th:href="@{/dashboard}">← Dashboard</a>
+    </div>
+
+    <h1>Virtual Debit Card</h1>
+    <p class="subtitle">
+        Manage your digital debit card securely.
+    </p>
+
+    <div th:if="${success}" class="alert success"
+         th:text="${success}"></div>
+
+    <div th:if="${error}" class="alert error"
+         th:text="${error}"></div>
+
+    <div th:if="${card == null}" class="panel">
+
+        <h2>Your Virtual Card</h2>
+
+        <p class="muted">
+            You don't have a virtual debit card yet.
+            Generate your demo card to get started.
+        </p>
+
+        <form th:action="@{/virtual-card/create}" method="post">
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <button type="submit" class="primary">
+                Generate Virtual Card
+            </button>
+        </form>
+
+    </div>
+
+    <div th:if="${card != null}">
+
+        <div class="card">
+
+            <div class="card-top">
+                <div class="card-label">ZAH BANK · VIRTUAL</div>
+                <div class="chip"></div>
+            </div>
+
+            <div class="card-number"
+                 th:text="${card.cardNumber}">
+                4000 0000 0000 0000
+            </div>
+
+            <div class="card-bottom">
+
+                <div>
+                    <div class="field-label">CARDHOLDER</div>
+                    <div class="field-value"
+                         th:text="${card.cardholderName}">
+                        CUSTOMER NAME
+                    </div>
+                </div>
+
+                <div>
+                    <div class="field-label">EXPIRES</div>
+                    <div class="field-value"
+                         th:text="${card.expiryDate}">
+                        12/29
+                    </div>
+                </div>
+
+                <div class="card-brand">VISA</div>
+
+            </div>
+        </div>
+
+        <div class="panel">
+
+            <h2>Card Information</h2>
+
+            <p class="muted">
+                Demo CVV:
+                <strong th:text="${card.cvv}">123</strong>
+            </p>
+
+            <p class="muted">
+                Card ID:
+                <span th:text="${card.cardId}"></span>
+            </p>
+
+            <span th:if="${card.status == 'ACTIVE'}"
+                  class="status active">
+                ACTIVE
+            </span>
+
+            <span th:if="${card.status == 'FROZEN'}"
+                  class="status frozen">
+                FROZEN
+            </span>
+
+        </div>
+
+        <div class="panel">
+
+            <h2>Card Security</h2>
+
+            <p class="muted">
+                You can freeze your card temporarily
+                or activate it again.
+            </p>
+
+            <form th:if="${card.status == 'ACTIVE'}"
+                  th:action="@{/virtual-card/status}"
+                  method="post">
+
+                <input type="hidden"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+
+                <input type="hidden" name="status" value="FROZEN">
+
+                <button type="submit" class="danger">
+                    Freeze Card
+                </button>
+            </form>
+
+            <form th:if="${card.status == 'FROZEN'}"
+                  th:action="@{/virtual-card/status}"
+                  method="post">
+
+                <input type="hidden"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+
+                <input type="hidden" name="status" value="ACTIVE">
+
+                <button type="submit" class="primary">
+                    Unfreeze Card
+                </button>
+            </form>
+
+        </div>
+
+    </div>
+
+    <p class="note">
+        Academic demonstration only. This virtual card is not connected
+        to Visa, Mastercard, or any real payment network. Do not use
+        its details for real transactions.
+    </p>
+
+</div>
+
+</body>
+</html>

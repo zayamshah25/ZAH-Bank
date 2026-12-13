@@ -1,0 +1,827 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZAH Bank | Premium Digital Banking</title>
+
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#081321">
+    <link rel="icon" type="image/png" href="/images/icon-192.png">
+    <link rel="apple-touch-icon" href="/images/icon-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg:#081321;
+            --surface:#101f30;
+            --surface-light:#162a3d;
+            --teal:#35d0ba;
+            --teal-bright:#65e4d2;
+            --text:#f4f8fb;
+            --muted:#9aabba;
+            --border:rgba(255,255,255,.09);
+            --shadow:0 24px 70px rgba(0,0,0,.28);
+        }
+
+        * {margin:0;padding:0;box-sizing:border-box;}
+        html {scroll-behavior:smooth;scroll-padding-top:95px;}
+        body {
+            font-family:'Inter',Arial,sans-serif;
+            background:var(--bg);
+            color:var(--text);
+            line-height:1.65;
+            overflow-x:hidden;
+        }
+        body::before {
+            content:"";
+            position:fixed;
+            inset:0;
+            pointer-events:none;
+            z-index:-1;
+            background:
+                    radial-gradient(circle at 8% 18%,rgba(53,208,186,.07),transparent 25%),
+                    radial-gradient(circle at 92% 55%,rgba(38,111,145,.09),transparent 28%);
+        }
+        a {text-decoration:none;}
+        button,a {-webkit-tap-highlight-color:transparent;}
+        .container {width:min(1160px,84%);margin:0 auto;}
+
+        .navbar {
+            min-height:82px;
+            padding:0 8%;
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:25px;
+            background:rgba(8,19,33,.92);
+            border-bottom:1px solid var(--border);
+            position:sticky;
+            top:0;
+            z-index:1000;
+            backdrop-filter:blur(18px);
+        }
+        .logo {
+            color:var(--teal);
+            font-size:25px;
+            font-weight:900;
+            letter-spacing:2px;
+            white-space:nowrap;
+        }
+        .logo span {color:white;}
+        .nav-links {display:flex;align-items:center;gap:29px;}
+        .nav-links a {
+            color:#b9c7d4;
+            font-size:13px;
+            font-weight:600;
+            transition:color .25s ease;
+        }
+        .nav-links a:hover {color:var(--teal);}
+        .nav-links .nav-btn {
+            background:var(--teal);
+            color:#071b2b;
+            padding:11px 21px;
+            border-radius:8px;
+            font-weight:800;
+            box-shadow:0 8px 24px rgba(53,208,186,.13);
+        }
+        .nav-links .nav-btn:hover {
+            color:#071b2b;
+            background:var(--teal-bright);
+            transform:translateY(-2px);
+        }
+        .menu-toggle {
+            display:none;
+            width:43px;
+            height:43px;
+            border:1px solid var(--border);
+            border-radius:9px;
+            background:var(--surface);
+            color:var(--teal);
+            font-size:22px;
+            cursor:pointer;
+        }
+
+        .hero {
+            min-height:650px;
+            padding:95px 8% 90px;
+            display:grid;
+            grid-template-columns:1.05fr .95fr;
+            align-items:center;
+            gap:55px;
+            position:relative;
+            overflow:hidden;
+            background:
+                    radial-gradient(circle at 77% 42%,rgba(53,208,186,.16),transparent 31%),
+                    linear-gradient(135deg,#081321 0%,#0d2235 58%,#0b1c2c 100%);
+        }
+        .hero::before,.hero::after {
+            content:"";
+            position:absolute;
+            border:1px solid rgba(53,208,186,.11);
+            border-radius:50%;
+            pointer-events:none;
+        }
+        .hero::before {width:460px;height:460px;right:-160px;top:-180px;}
+        .hero::after {width:330px;height:330px;right:-95px;top:-115px;}
+        .hero-content {max-width:650px;position:relative;z-index:2;}
+        .eyebrow {
+            display:inline-flex;
+            align-items:center;
+            gap:9px;
+            color:var(--teal);
+            background:rgba(53,208,186,.09);
+            border:1px solid rgba(53,208,186,.24);
+            padding:8px 15px;
+            border-radius:30px;
+            font-size:11px;
+            font-weight:800;
+            letter-spacing:1.2px;
+            margin-bottom:24px;
+        }
+        .eyebrow::before {
+            content:"";
+            width:7px;height:7px;
+            border-radius:50%;
+            background:var(--teal);
+            box-shadow:0 0 13px var(--teal);
+        }
+        .hero h1 {
+            font-size:clamp(43px,5.2vw,70px);
+            line-height:1.1;
+            font-weight:900;
+            letter-spacing:-2.7px;
+            margin-bottom:24px;
+        }
+        .hero h1 span {color:var(--teal);display:inline-block;}
+        .hero-content>p {
+            color:var(--muted);
+            font-size:15px;
+            line-height:1.95;
+            max-width:555px;
+            margin-bottom:32px;
+        }
+        .hero-actions {display:flex;gap:14px;flex-wrap:wrap;}
+        .primary-btn,.secondary-btn {
+            display:inline-flex;
+            justify-content:center;
+            align-items:center;
+            gap:9px;
+            padding:14px 24px;
+            border-radius:9px;
+            font-size:13px;
+            font-weight:800;
+            transition:.28s ease;
+        }
+        .primary-btn {
+            background:var(--teal);
+            color:#071b2b;
+            box-shadow:0 10px 28px rgba(53,208,186,.16);
+        }
+        .primary-btn:hover {
+            background:var(--teal-bright);
+            transform:translateY(-4px);
+            box-shadow:0 15px 34px rgba(53,208,186,.25);
+        }
+        .secondary-btn {
+            color:white;
+            border:1px solid rgba(255,255,255,.2);
+            background:rgba(255,255,255,.025);
+        }
+        .secondary-btn:hover {
+            border-color:var(--teal);
+            color:var(--teal);
+            transform:translateY(-3px);
+        }
+        .hero-note {
+            margin-top:27px;
+            color:#8295a7;
+            font-size:11px;
+            display:flex;
+            align-items:center;
+            gap:9px;
+        }
+        .hero-note span {color:var(--teal);font-size:15px;}
+
+        .hero-team {
+            position:relative;
+            z-index:2;
+            min-height:425px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+        }
+        .team-showcase {
+            width:min(490px,100%);
+            padding:18px;
+            border:1px solid rgba(255,255,255,.13);
+            border-radius:25px;
+            background:linear-gradient(145deg,rgba(22,42,61,.94),rgba(10,27,43,.92));
+            box-shadow:0 35px 90px rgba(0,0,0,.38);
+            transform:rotate(1deg);
+            animation:floatCard 6s ease-in-out infinite;
+        }
+        .showcase-top {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:12px;
+            padding:5px 5px 17px;
+        }
+        .showcase-top strong {font-size:13px;letter-spacing:1.3px;}
+        .showcase-top span {color:var(--teal);font-size:10px;font-weight:800;letter-spacing:1px;}
+        .team-photo-grid {
+            position:relative;
+            overflow:hidden;
+            border-radius:17px;
+            border:1px solid rgba(53,208,186,.32);
+            background:#071522;
+            box-shadow:0 18px 45px rgba(0,0,0,.28);
+            aspect-ratio:16/9;
+        }
+        .team-photo-grid img {
+            display:block;
+            width:100%;
+            height:100%;
+            object-fit:cover;
+            object-position:center;
+        }
+        .showcase-bottom {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:12px;
+            padding:16px 5px 3px;
+            color:var(--muted);
+            font-size:10px;
+        }
+        .showcase-bottom strong {color:var(--teal);font-size:11px;}
+        .floating-chip {
+            position:absolute;
+            right:-12px;
+            bottom:18px;
+            padding:13px 16px;
+            border-radius:12px;
+            background:rgba(16,31,48,.96);
+            border:1px solid rgba(53,208,186,.28);
+            box-shadow:var(--shadow);
+            color:var(--text);
+            font-size:10px;
+            animation:floatSmall 4s ease-in-out infinite;
+        }
+        .floating-chip strong {
+            color:var(--teal);
+            display:block;
+            font-size:12px;
+            margin-bottom:2px;
+        }
+
+        .trust-strip {
+            display:grid;
+            grid-template-columns:repeat(3,1fr);
+            gap:20px;
+            padding:30px 8%;
+            background:#0d1c2c;
+            border-top:1px solid var(--border);
+            border-bottom:1px solid var(--border);
+        }
+        .trust-item {text-align:center;padding:9px;}
+        .trust-item h3 {color:var(--teal);font-size:14px;margin-bottom:4px;}
+        .trust-item p {color:var(--muted);font-size:11px;}
+
+        .section {padding:95px 8%;}
+        .section-heading {text-align:center;max-width:680px;margin:0 auto 48px;}
+        .section-label {color:var(--teal);font-size:11px;font-weight:900;letter-spacing:2px;margin-bottom:11px;}
+        .section-title {font-size:clamp(27px,3.2vw,38px);line-height:1.2;margin-bottom:14px;letter-spacing:-.8px;}
+        .section-description {color:var(--muted);font-size:13px;line-height:1.9;}
+
+        .feature-grid {
+            display:grid;
+            grid-template-columns:repeat(3,1fr);
+            gap:20px;
+        }
+
+        /* FEATURE CARD HOVER LIFT + TEAL GLOW */
+        .feature-card {
+            min-height:220px;
+            padding:29px;
+            border-radius:16px;
+            border:1px solid var(--border);
+            background:linear-gradient(145deg,#122439,#0e1c2c);
+            position:relative;
+            overflow:hidden;
+            transform:translateY(0);
+            transition:
+                    transform .38s cubic-bezier(.2,.8,.2,1),
+                    border-color .38s ease,
+                    box-shadow .38s ease,
+                    background .38s ease;
+            will-change:transform;
+        }
+
+        /* Subtle teal light sweep */
+        .feature-card::before {
+            content:"";
+            position:absolute;
+            inset:0;
+            background:radial-gradient(
+                    circle at 50% 0%,
+                    rgba(53,208,186,.17),
+                    transparent 68%
+            );
+            opacity:0;
+            transition:opacity .38s ease;
+            pointer-events:none;
+        }
+
+        /* Hover works after reveal animation too */
+        .feature-card.reveal.visible:hover,
+        .feature-card:hover {
+            transform:translateY(-12px) scale(1.025);
+            border-color:rgba(53,208,186,.85);
+            background:linear-gradient(145deg,#19364a,#10283b);
+            box-shadow:
+                    0 0 12px rgba(53,208,186,.25),
+                    0 0 30px rgba(53,208,186,.17),
+                    0 22px 48px rgba(0,0,0,.35);
+        }
+
+        .feature-card:hover::before {opacity:1;}
+
+        .feature-icon {
+            width:49px;
+            height:49px;
+            display:grid;
+            place-items:center;
+            border-radius:13px;
+            background:rgba(53,208,186,.12);
+            color:var(--teal);
+            font-size:22px;
+            margin-bottom:20px;
+            position:relative;
+            z-index:1;
+            transition:
+                    transform .38s ease,
+                    background .38s ease,
+                    box-shadow .38s ease;
+        }
+        .feature-card:hover .feature-icon {
+            transform:scale(1.12) rotate(-5deg);
+            background:rgba(53,208,186,.23);
+            box-shadow:
+                    0 0 12px rgba(53,208,186,.3),
+                    0 0 25px rgba(53,208,186,.18);
+        }
+        .feature-card h3,.feature-card p {
+            position:relative;
+            z-index:1;
+        }
+        .feature-card h3 {font-size:16px;margin-bottom:10px;}
+        .feature-card p {color:var(--muted);font-size:12px;line-height:1.85;}
+
+        .about-section {
+            padding:85px 8%;
+            background:linear-gradient(110deg,rgba(16,31,48,.8),rgba(10,25,40,.65));
+            border-top:1px solid var(--border);
+            border-bottom:1px solid var(--border);
+        }
+        .about-grid {
+            display:grid;
+            grid-template-columns:.9fr 1.1fr;
+            align-items:center;
+            gap:55px;
+        }
+        .about-visual {
+            min-height:310px;
+            border-radius:20px;
+            border:1px solid rgba(53,208,186,.22);
+            background:
+                    radial-gradient(circle at 50% 50%,rgba(53,208,186,.19),transparent 45%),
+                    linear-gradient(135deg,#123449,#0c1c2d);
+            display:grid;
+            place-items:center;
+            position:relative;
+            overflow:hidden;
+        }
+        .about-emblem {
+            width:150px;
+            height:150px;
+            border-radius:35px;
+            display:grid;
+            place-items:center;
+            transform:rotate(-8deg);
+            background:linear-gradient(145deg,#35d0ba,#176b70);
+            color:#071b2b;
+            font-size:38px;
+            font-weight:900;
+            box-shadow:0 25px 60px rgba(0,0,0,.3);
+        }
+        .about-copy .section-title {text-align:left;}
+        .about-copy p {color:var(--muted);font-size:13px;line-height:1.95;margin-bottom:18px;}
+        .about-points {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px;}
+        .about-point {color:#dbe7ed;font-size:12px;}
+        .about-point span {color:var(--teal);margin-right:7px;}
+
+        .cta {
+            margin:85px 8%;
+            padding:58px 30px;
+            text-align:center;
+            border-radius:20px;
+            background:
+                    radial-gradient(circle at 50% 0%,rgba(53,208,186,.18),transparent 55%),
+                    linear-gradient(120deg,#123b4b,#102b43);
+            border:1px solid rgba(53,208,186,.22);
+            box-shadow:var(--shadow);
+        }
+        .cta h2 {font-size:clamp(24px,3vw,33px);margin-bottom:11px;}
+        .cta p {color:#b4c8d3;font-size:13px;margin:0 auto 24px;max-width:600px;}
+
+        footer {
+            background:#050d17;
+            padding:42px 8% 25px;
+            border-top:1px solid var(--border);
+        }
+        .footer-content {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            flex-wrap:wrap;
+            gap:22px;
+            padding-bottom:25px;
+        }
+        .footer-brand {color:var(--teal);font-size:20px;font-weight:900;letter-spacing:1.5px;}
+        .footer-links {display:flex;flex-wrap:wrap;gap:20px;}
+        .footer-links a {color:var(--muted);font-size:11px;transition:color .2s;}
+        .footer-links a:hover {color:var(--teal);}
+        footer .copyright {
+            color:#718397;
+            font-size:11px;
+            text-align:center;
+            border-top:1px solid var(--border);
+            padding-top:20px;
+        }
+
+        /* Reveal animation */
+        .reveal {
+            opacity:0;
+            transform:translateY(24px);
+            transition:opacity .7s ease,transform .7s ease;
+        }
+        .reveal.visible {
+            opacity:1;
+            transform:translateY(0);
+        }
+
+        /* Keep hover transform independent from reveal */
+        .feature-card.reveal {
+            transform:translateY(24px);
+        }
+        .feature-card.reveal.visible {
+            transform:translateY(0);
+        }
+        .feature-card.reveal.visible:hover {
+            transform:translateY(-12px) scale(1.025);
+        }
+
+        @keyframes floatCard {
+            0%,100% {transform:translateY(0) rotate(1deg);}
+            50% {transform:translateY(-12px) rotate(0deg);}
+        }
+        @keyframes floatSmall {
+            0%,100% {transform:translateY(0);}
+            50% {transform:translateY(-8px);}
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            *,*::before,*::after {
+                scroll-behavior:auto!important;
+                animation-duration:.01ms!important;
+                animation-iteration-count:1!important;
+                transition-duration:.01ms!important;
+            }
+            .reveal {opacity:1;transform:none;}
+        }
+
+        @media(max-width:950px) {
+            .navbar {padding:0 5%;}
+            .nav-links {gap:17px;}
+            .hero {padding-left:6%;padding-right:6%;gap:30px;}
+            .hero-team {min-height:370px;}
+            .feature-grid {grid-template-columns:repeat(2,1fr);}
+            .about-grid {gap:35px;}
+        }
+
+        @media(max-width:700px) {
+            .container {width:90%;}
+            .navbar {min-height:72px;padding:0 5%;}
+            .menu-toggle {display:block;}
+            .nav-links {
+                display:none;
+                position:absolute;
+                top:71px;
+                left:0;
+                right:0;
+                padding:20px 5% 24px;
+                background:rgba(8,19,33,.98);
+                border-bottom:1px solid var(--border);
+                flex-direction:column;
+                align-items:stretch;
+                gap:18px;
+            }
+            .nav-links.open {display:flex;}
+            .nav-links a {font-size:13px;}
+            .nav-links .nav-btn {text-align:center;}
+            .hero {
+                grid-template-columns:1fr;
+                text-align:center;
+                padding:65px 6% 55px;
+                gap:25px;
+            }
+            .hero-content {margin:auto;}
+            .hero h1 {font-size:clamp(40px,10vw,54px);letter-spacing:-1.8px;}
+            .hero-content>p {margin-left:auto;margin-right:auto;font-size:13px;}
+            .hero-actions {justify-content:center;}
+            .hero-note {justify-content:center;}
+            .hero-team {min-height:330px;width:100%;}
+            .team-showcase {max-width:430px;}
+            .floating-chip {right:-3px;bottom:0;}
+            .trust-strip {grid-template-columns:1fr;gap:4px;padding:23px 7%;}
+            .section {padding:70px 6%;}
+            .feature-grid {grid-template-columns:1fr;}
+            .feature-card {min-height:auto;}
+            .about-section {padding:70px 6%;}
+            .about-grid {grid-template-columns:1fr;}
+            .about-visual {min-height:230px;}
+            .about-copy .section-title {text-align:center;}
+            .about-copy {text-align:center;}
+            .about-points {text-align:left;}
+            .cta {margin:60px 5%;padding:43px 20px;}
+            footer {padding:35px 6% 22px;}
+            .footer-content {flex-direction:column;text-align:center;}
+            .footer-links {justify-content:center;}
+        }
+
+        @media(max-width:380px) {
+            .hero-actions {flex-direction:column;}
+            .primary-btn,.secondary-btn {width:100%;}
+            .team-showcase {padding:12px;}
+            .floating-chip {font-size:9px;}
+            .showcase-bottom {font-size:9px;}
+            .about-points {grid-template-columns:1fr;}
+        }
+
+        /* Disable lift on touch devices without a real hover */
+        @media(hover:none) {
+            .feature-card:hover {
+                transform:none;
+                box-shadow:none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <a href="/" class="logo">ZAH <span>BANK</span></a>
+    <button class="menu-toggle" id="menuToggle" type="button"
+            aria-label="Open navigation menu" aria-expanded="false">☰</button>
+
+    <nav class="nav-links" id="navLinks">
+        <a href="/">Home</a>
+        <a href="#services">Services</a>
+        <a href="#about">About</a>
+        <a href="#team">Our Team</a>
+        <a href="/login" class="nav-btn">Login to Account</a>
+    </nav>
+</header>
+
+<main>
+    <section class="hero">
+        <div class="hero-content reveal">
+            <div class="eyebrow">WELCOME TO ZAH DIGITAL BANKING</div>
+            <h1>Banking made<br><span>simple & smarter.</span></h1>
+            <p>
+                Take control of your finances with ZAH Bank.
+                Manage your account, transfer funds, build savings
+                and monitor your transactions through one convenient
+                digital banking platform.
+            </p>
+            <div class="hero-actions">
+                <a href="/login" class="primary-btn">Get Started <span>→</span></a>
+                <a href="#services" class="secondary-btn">Explore Services</a>
+            </div>
+            <div class="hero-note">
+                <span>✓</span> Convenient digital banking experience for your everyday needs
+            </div>
+        </div>
+
+        <div class="hero-team reveal" id="team">
+            <div class="team-showcase">
+                <div class="showcase-top">
+                    <strong>MEET THE ZAH BANK TEAM</strong>
+                    <span>OUR PEOPLE · OUR PROJECT</span>
+                </div>
+                <div class="team-photo-grid">
+                    <img src="/images/team/zahbank-team.webp.jpeg"
+                         alt="ZAH Bank team members holding their bank cards in front of the ZAH Bank building">
+                </div>
+                <div class="showcase-bottom">
+                    <span>Building a smarter digital banking experience</span>
+                    <strong>ZAH BANK</strong>
+                </div>
+            </div>
+            <div class="floating-chip">
+                <strong>Digital Banking</strong>
+                Simple · Secure · Convenient
+            </div>
+        </div>
+    </section>
+
+    <section class="trust-strip" id="about">
+        <div class="trust-item">
+            <h3>Easy Account Access</h3>
+            <p>Convenient access to your banking dashboard</p>
+        </div>
+        <div class="trust-item">
+            <h3>Protected Login</h3>
+            <p>Authentication and role-based access</p>
+        </div>
+        <div class="trust-item">
+            <h3>Simple Transfers</h3>
+            <p>Manage supported demo account transactions</p>
+        </div>
+    </section>
+
+    <section class="section" id="services">
+        <div class="section-heading reveal">
+            <div class="section-label">OUR SERVICES</div>
+            <h2 class="section-title">Everything you need in one place</h2>
+            <p class="section-description">
+                Explore the digital banking tools available in ZAH Bank,
+                designed to make everyday account management easier.
+            </p>
+        </div>
+
+        <div class="feature-grid">
+            <article class="feature-card reveal">
+                <div class="feature-icon">◈</div>
+                <h3>Secure Account Access</h3>
+                <p>Sign in through protected authentication and role-based access controls.</p>
+            </article>
+            <article class="feature-card reveal">
+                <div class="feature-icon">↗</div>
+                <h3>Fund Transfers</h3>
+                <p>Transfer funds between supported demo customer accounts with ease.</p>
+            </article>
+            <article class="feature-card reveal">
+                <div class="feature-icon">▤</div>
+                <h3>Transaction History</h3>
+                <p>Review account activity and keep track of your transaction records.</p>
+            </article>
+            <article class="feature-card reveal">
+                <div class="feature-icon">◎</div>
+                <h3>Smart Savings Pots</h3>
+                <p>Create savings goals, add money and monitor your saving progress.</p>
+            </article>
+            <article class="feature-card reveal">
+                <div class="feature-icon">▣</div>
+                <h3>Virtual Debit Card</h3>
+                <p>View and manage your academic demo virtual card from your dashboard.</p>
+            </article>
+            <article class="feature-card reveal">
+                <div class="feature-icon">◷</div>
+                <h3>Scheduled Payments</h3>
+                <p>Set up supported future-dated demo transfers from your account.</p>
+            </article>
+            <article class="feature-card reveal">
+                <div class="feature-icon">♧</div>
+                <h3>Fraud Monitoring</h3>
+                <p>Review system-generated transaction alerts through authorized access.</p>
+            </article>
+            <article class="feature-card reveal">
+                <div class="feature-icon">♧</div>
+                <h3>Notifications</h3>
+                <p>View in-app updates and available email notifications for account activity.</p>
+            </article>
+            <article class="feature-card reveal">
+                <div class="feature-icon">⌁</div>
+                <h3>Mobile Friendly</h3>
+                <p>Use the responsive interface on desktop, tablet and supported mobile devices.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="about-section">
+        <div class="about-grid">
+            <div class="about-visual reveal">
+                <div class="about-emblem">ZAH</div>
+            </div>
+            <div class="about-copy reveal">
+                <div class="section-label">WHY ZAH BANK</div>
+                <h2 class="section-title">A simpler way to manage your digital banking</h2>
+                <p>
+                    ZAH Bank brings key account activities together in one
+                    organized digital experience. From account access and
+                    transfers to savings goals and notifications, the platform
+                    helps demonstrate modern banking workflows.
+                </p>
+                <p>
+                    Built as an academic digital banking project using a
+                    responsive interface and role-based features.
+                </p>
+                <div class="about-points">
+                    <div class="about-point"><span>✓</span> Clear account overview</div>
+                    <div class="about-point"><span>✓</span> Convenient transactions</div>
+                    <div class="about-point"><span>✓</span> Savings goal tracking</div>
+                    <div class="about-point"><span>✓</span> Responsive design</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta reveal">
+        <h2>Ready to explore ZAH Bank?</h2>
+        <p>
+            Sign in to your ZAH Bank account and explore the available
+            digital banking dashboard and features.
+        </p>
+        <a href="/login" class="primary-btn">Access Your Account <span>→</span></a>
+    </section>
+</main>
+
+<footer>
+    <div class="footer-content">
+        <div class="footer-brand">ZAH BANK</div>
+        <div class="footer-links">
+            <a href="/">Home</a>
+            <a href="#services">Services</a>
+            <a href="#about">About</a>
+            <a href="#team">Our Team</a>
+            <a href="/login">Login</a>
+        </div>
+    </div>
+    <p class="copyright">
+        © 2026 ZAH Bank. All Rights Reserved. Academic Digital Banking Project.
+    </p>
+</footer>
+
+<script>
+    const menuToggle = document.getElementById("menuToggle");
+    const navLinks = document.getElementById("navLinks");
+
+    if (menuToggle && navLinks) {
+        menuToggle.addEventListener("click", function () {
+            const isOpen = navLinks.classList.toggle("open");
+            menuToggle.setAttribute("aria-expanded", String(isOpen));
+            menuToggle.textContent = isOpen ? "×" : "☰";
+        });
+
+        navLinks.querySelectorAll("a").forEach(function (link) {
+            link.addEventListener("click", function () {
+                navLinks.classList.remove("open");
+                menuToggle.setAttribute("aria-expanded", "false");
+                menuToggle.textContent = "☰";
+            });
+        });
+    }
+
+    const revealItems = document.querySelectorAll(".reveal");
+
+    if ("IntersectionObserver" in window) {
+        const revealObserver = new IntersectionObserver(function (entries, observer) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("visible");
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, {threshold:0.12});
+
+        revealItems.forEach(function (item) {
+            revealObserver.observe(item);
+        });
+    } else {
+        revealItems.forEach(function (item) {
+            item.classList.add("visible");
+        });
+    }
+
+    if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+            navigator.serviceWorker.register("/service-worker.js")
+                .then(function () {
+                    console.log("ZAH Bank PWA registered successfully!");
+                })
+                .catch(function (error) {
+                    console.error("PWA registration failed:", error);
+                });
+        });
+    }
+</script>
+
+</body>
+</html>
