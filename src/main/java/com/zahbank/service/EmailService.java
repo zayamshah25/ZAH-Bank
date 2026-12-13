@@ -12,7 +12,8 @@ import java.util.Map;
 @Service
 public class EmailService {
 
-    private final RestClient restClient;
+    private final RestClient restClient =
+            RestClient.create("https://api.resend.com");
 
     @Value("${app.base-url:http://localhost:8080}")
     private String baseUrl;
@@ -22,12 +23,6 @@ public class EmailService {
 
     @Value("${resend.from-email:onboarding@resend.dev}")
     private String senderEmail;
-
-    public EmailService(RestClient.Builder builder) {
-        this.restClient = builder
-                .baseUrl("https://api.resend.com")
-                .build();
-    }
 
     public void sendPasswordResetEmail(
             String email,
